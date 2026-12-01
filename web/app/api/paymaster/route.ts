@@ -113,15 +113,18 @@ function withinCaps(op: Op): boolean {
  * - deployed: the canonical ERC-1967 proxy bytecode (exact code hash) pointing at an official implementation,
  *   or an EIP-7702 delegation straight to an official implementation.
  */
-const verified = new Map<string, number>(); // sender(+initCode) -> verified-at, positive results only
+// Only the factory-derivation result for undeployed accounts is cached: it is a pure function of (factory, owners,
+// nonce, sender). Deployed accounts can upgrade their implementation at any time, so they are re-checked every time.
+const derived = new Map<string, number>();
 async function isCoinbaseSmartWallet(op: Op): Promise<boolean> {
-  const key = `${op.sender.toLowerCase()}:${op.initCode === "0x" ? "" : keccak256(op.initCode)}`;
-  const seen = verified.get(key);
+  if (op.initCode === "0x") return checkAccount(op);
+  const key = `${op.sender.toLowerCase()}:${keccak256(op.initCode)}`;
+  const seen = derived.get(key);
   if (seen && Date.now() - seen < WINDOW_MS) return true;
   const ok = await checkAccount(op);
   if (ok) {
-    if (verified.size > 20_000) verified.clear();
-    verified.set(key, Date.now());
+    if (derived.size > 20_000) derived.clear();
+    derived.set(key, Date.now());
   }
   return ok;
 }
