@@ -29,6 +29,15 @@ const STATUS = ["NONE", "SCHEDULED", "SETTLED", "INVALID"] as const;
 const STATE = ["NONE", "PENDING", "DISPUTED", "ESCALATED", "ACCEPTED", "OVERTURNED"] as const;
 const WATCH_BEFORE_REPORT = 3 * 3600;
 
+/**
+ * Testnet only: accept a release filed before the event was created, so a past print can be replayed end to end
+ * as a live demo. Ignored on Base mainnet, where a qualifying filing must always come after the terms were frozen.
+ */
+function filedAfterCreation(chainId: number, acceptance: string, createdAt: bigint): boolean {
+  if (chainId !== 8453 && process.env.ALLOW_PAST_FILINGS === "1") return true;
+  return new Date(acceptance).getTime() / 1000 >= Number(createdAt);
+}
+
 const log = (level: "INFO" | "ACT" | "NEEDS_HUMAN" | "ERROR", msg: string, extra: Record<string, unknown> = {}) =>
   console.log(JSON.stringify({ t: new Date().toISOString(), level, msg, ...extra }));
 
@@ -100,7 +109,7 @@ async function handleEvent(ctx: Ctx, eventId: bigint, markets: { id: bigint; met
   if (ctx.now < e.closeTime) {
     if (ctx.now + BigInt(WATCH_BEFORE_REPORT) < e.expectedReportTime) return;
     const res = await resolveEarnings({ ticker: spec.event.ticker, fiscalPeriod: spec.event.fiscalPeriod, llm: false }).catch(() => null);
-    if (res && res.record.status !== "MISSING" && new Date(res.filing.acceptanceDateTime).getTime() / 1000 > Number(e.createdAt ?? 0n)) {
+    if (res && res.record.status !== "MISSING" && process.env.ALLOW_PAST_FILINGS !== "1" && filedAfterCreation(ctx.c.chain.id, res.filing.acceptanceDateTime, e.createdAt)) {
       const h = await send(ctx, {
         address: deployment.registry,
         abi: eventRegistryAbi,
@@ -121,7 +130,7 @@ async function handleEvent(ctx: Ctx, eventId: bigint, markets: { id: bigint; met
       return null;
     });
     if (!res || res.record.status === "MISSING") return;
-    if (new Date(res.filing.acceptanceDateTime).getTime() / 1000 < Number(e.createdAt ?? 0n)) return;
+    if (!filedAfterCreation(ctx.c.chain.id, res.filing.acceptanceDateTime, e.createdAt)) return;
     const f = figuresFor(res.record, needed);
     if (!f.ok) return log("NEEDS_HUMAN", "readers disagree; not asserting", { ...tag, disagree: f.disagree, missing: f.missing });
     if (f.missing.length) log("INFO", "metric not reported in the release; those markets will resolve INVALID", { ...tag, missing: f.missing });
@@ -163,7 +172,7 @@ async function handleEvent(ctx: Ctx, eventId: bigint, markets: { id: bigint; met
     // to a human. We never settle a third-party assertion we could not verify.
     const theirs = evidenceFromUri(a.evidenceURI);
     const res = await resolveEarnings({ ticker: spec.event.ticker, fiscalPeriod: spec.event.fiscalPeriod }).catch(() => null);
-    const readable = !!res && res.record.status !== "MISSING" && new Date(res.filing.acceptanceDateTime).getTime() / 1000 >= Number(e.createdAt);
+    const readable = !!res && res.record.status !== "MISSING" && filedAfterCreation(ctx.c.chain.id, res.filing.acceptanceDateTime, e.createdAt);
     if (!readable) {
       return log("NEEDS_HUMAN", "cannot verify a third-party assertion against the filing; not settling it", { ...tag, assertionId: live.toString() });
     }
@@ -217,7 +226,8 @@ async function handleEvent(ctx: Ctx, eventId: bigint, markets: { id: bigint; met
 
 export async function pass() {
   const c = clients("agent");
-  const ctx: Ctx = { c, now: BigInt(Math.floor(Date.now() / 1000)) };
+  // contracts judge time by the block, so the loop does too
+  const ctx: Ctx = { c, now: (await c.publicClient.getBlock()).timestamp };
   const count = await c.publicClient.readContract({ address: c.deployment.registry, abi: eventRegistryAbi, functionName: "eventCount" });
   const byEvent = await marketsByEvent(ctx);
   for (let id = 1n; id <= count; id++) {
