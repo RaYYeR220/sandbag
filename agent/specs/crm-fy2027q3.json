@@ -1,0 +1,76 @@
+{
+  "version": 1,
+  "event": {
+    "ticker": "CRM",
+    "company": "Salesforce, Inc.",
+    "cik": "0001108524",
+    "fiscalPeriod": "FY2027Q3",
+    "periodEnd": "2026-10-30",
+    "stock": {
+      "chainId": 8453,
+      "address": "0xB2000000000000000000006432a3a7991e718DBB",
+      "symbol": "CRMc"
+    }
+  },
+  "schedule": {
+    "closeTime": "2026-12-02T20:00:00.000Z",
+    "expectedReportTime": "2026-12-02T21:05:00.000Z",
+    "deadline": "2026-12-05T21:05:00.000Z",
+    "maxDeadline": "2026-12-16T21:05:00.000Z"
+  },
+  "source": {
+    "primary": "SEC EDGAR, Form 8-K Item 2.02 (Results of Operations and Financial Condition), Exhibit 99.1 earnings release filed by CIK 1108524",
+    "rule": "The first Item 2.02 8-K accepted by EDGAR after this event was created that reports the fiscal quarter FY2027Q3; figures are taken from its condensed consolidated statement of operations for the three months ended in that quarter.",
+    "fallback": "If the release omits a statement of operations, the Form 10-Q (or 10-K) for FY2027Q3."
+  },
+  "metrics": [
+    {
+      "id": "REVENUE",
+      "definition": "Total revenue (or total net revenue / net sales, as labelled by the company) for the three months of fiscal FY2027Q3, GAAP, in US dollars, as presented in the statement of operations.",
+      "unit": "USD"
+    }
+  ],
+  "markets": [
+    {
+      "metric": "REVENUE",
+      "comparator": ">=",
+      "threshold": "11400000000",
+      "label": "Revenue ≥ $11.4B",
+      "basis": "low end of the company's own guidance range; source: CRM earnings release, 8-K 0001108524-26-000187 (2026-08-26): \"•Initiates third quarter FY27 revenue guidance of $11.42 billion to $11.5 billion, up 11% - 12% Y/Y and in CC, including slightly above 4pts Informatica contribution\"",
+      "openingProbability": 0.95
+    },
+    {
+      "metric": "REVENUE",
+      "comparator": ">=",
+      "threshold": "11450000000",
+      "label": "Revenue ≥ $11.45B",
+      "basis": "midpoint of the company's own guidance range; source: CRM earnings release, 8-K 0001108524-26-000187 (2026-08-26): \"•Initiates third quarter FY27 revenue guidance of $11.42 billion to $11.5 billion, up 11% - 12% Y/Y and in CC, including slightly above 4pts Informatica contribution\"",
+      "openingProbability": 0.88
+    },
+    {
+      "metric": "REVENUE",
+      "comparator": ">=",
+      "threshold": "11500000000",
+      "label": "Revenue ≥ $11.5B",
+      "basis": "top of the company's own guidance range; source: CRM earnings release, 8-K 0001108524-26-000187 (2026-08-26): \"•Initiates third quarter FY27 revenue guidance of $11.42 billion to $11.5 billion, up 11% - 12% Y/Y and in CC, including slightly above 4pts Informatica contribution\"",
+      "openingProbability": 0.75
+    },
+    {
+      "metric": "REVENUE",
+      "comparator": ">=",
+      "threshold": "11750000000",
+      "label": "Revenue ≥ $11.75B",
+      "basis": "2% above the top of the company's own range; source: CRM earnings release, 8-K 0001108524-26-000187 (2026-08-26): \"•Initiates third quarter FY27 revenue guidance of $11.42 billion to $11.5 billion, up 11% - 12% Y/Y and in CC, including slightly above 4pts Informatica contribution\"",
+      "openingProbability": 0.4
+    }
+  ],
+  "rules": {
+    "missingMetric": "A market whose figure does not appear in the qualifying release resolves INVALID: every YES and NO position redeems at $0.50.",
+    "delay": "If no qualifying release is filed by the deadline, the curator may push the deadline back, with a public reason, but never past maxDeadline. If none is filed by then, anyone can void the event and every position redeems at $0.50.",
+    "dispute": "Figures are asserted to the court with an evidence bundle and a bond. Anyone can dispute within the challenge window by matching the bond; the disputer can escalate to UMA's Optimistic Oracle V3 with the figures they say the release reports, and UMA's decision is final.",
+    "invalid": "Trading closes before the scheduled release. If the company files early, trading is closed at once."
+  },
+  "notes": [
+    "Strikes and opening prices drafted from CRM earnings release, 8-K 0001108524-26-000187 (2026-08-26)."
+  ]
+}

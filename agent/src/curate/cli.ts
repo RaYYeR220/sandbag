@@ -2,9 +2,11 @@ import { parseUnits } from "viem";
 import { eventRegistryAbi } from "@sandbag/sdk";
 import { clients } from "../chain/clients.ts";
 import { createFromSpec } from "./create.ts";
+import { draftSpec, writeSpec } from "./specwriter.ts";
 
 /**
  * Curator commands.
+ *   draft <TICKER> <YYYY-MM-DD> <AMC|BMO> [--out specs/x.json]   (draft a spec from primary sources, for review)
  *   create <spec.json> [--seed 2] [--fee 100] [--horizon-hours 48] [--dry-run]
  *   close-early <eventId> "<reason>"         (guardian: the company filed ahead of schedule)
  *   extend <eventId> <hours> "<reason>"       (delay rule: never beyond the spec's maxDeadline)
@@ -16,6 +18,17 @@ const flag = (name: string, def?: string) => {
 };
 
 async function main() {
+  if (cmd === "draft") {
+    const [ticker, date, session] = rest as [string, string, "AMC" | "BMO"];
+    const { spec, review } = await draftSpec({ ticker, reportDate: date, session });
+    const out = flag("out", `specs/${ticker.toLowerCase()}-${spec.event.fiscalPeriod.toLowerCase()}.json`)!;
+    writeSpec(spec, out);
+    console.log(`${spec.event.company} ${spec.event.fiscalPeriod} -> ${out}`);
+    console.log(`  close ${spec.schedule.closeTime} | report ~${spec.schedule.expectedReportTime} | ${spec.event.stock.symbol} ${spec.event.stock.address}`);
+    for (const m of spec.markets) console.log(`  ${m.label.padEnd(22)} open ${(m.openingProbability * 100).toFixed(0)}%  | ${m.basis.slice(0, 120)}`);
+    for (const r of review) console.log(`  REVIEW: ${r}`);
+    return;
+  }
   if (cmd === "create") {
     const path = rest[0];
     if (!path) throw new Error("usage: create <spec.json>");
@@ -53,7 +66,7 @@ async function main() {
     console.log("deadline extended to", new Date(Number(next) * 1000).toISOString(), h);
     return;
   }
-  console.log("commands: create | close-early | extend");
+  console.log("commands: draft | create | close-early | extend");
 }
 
 main().catch((e) => {

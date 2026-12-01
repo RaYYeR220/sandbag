@@ -1,0 +1,76 @@
+{
+  "version": 1,
+  "event": {
+    "ticker": "GME",
+    "company": "GameStop Corp.",
+    "cik": "0001326380",
+    "fiscalPeriod": "FY2026Q3",
+    "periodEnd": "2026-10-31",
+    "stock": {
+      "chainId": 8453,
+      "address": "0xb2000000000000000000007790ed6E48e06eD935",
+      "symbol": "GMEc"
+    }
+  },
+  "schedule": {
+    "closeTime": "2026-12-08T20:00:00.000Z",
+    "expectedReportTime": "2026-12-08T21:05:00.000Z",
+    "deadline": "2026-12-11T21:05:00.000Z",
+    "maxDeadline": "2026-12-22T21:05:00.000Z"
+  },
+  "source": {
+    "primary": "SEC EDGAR, Form 8-K Item 2.02 (Results of Operations and Financial Condition), Exhibit 99.1 earnings release filed by CIK 1326380",
+    "rule": "The first Item 2.02 8-K accepted by EDGAR after this event was created that reports the fiscal quarter FY2026Q3; figures are taken from its condensed consolidated statement of operations for the three months ended in that quarter.",
+    "fallback": "If the release omits a statement of operations, the Form 10-Q (or 10-K) for FY2026Q3."
+  },
+  "metrics": [
+    {
+      "id": "REVENUE",
+      "definition": "Total revenue (or total net revenue / net sales, as labelled by the company) for the three months of fiscal FY2026Q3, GAAP, in US dollars, as presented in the statement of operations.",
+      "unit": "USD"
+    }
+  ],
+  "markets": [
+    {
+      "metric": "REVENUE",
+      "comparator": ">=",
+      "threshold": "634000000",
+      "label": "Revenue ≥ $634M",
+      "basis": "year-ago quarter revenue $821M (as filed, accession 0001326380-25-000098) grown -22.7%",
+      "openingProbability": 0.8
+    },
+    {
+      "metric": "REVENUE",
+      "comparator": ">=",
+      "threshold": "667000000",
+      "label": "Revenue ≥ $667M",
+      "basis": "year-ago quarter revenue $821M (as filed, accession 0001326380-25-000098) grown -18.7%",
+      "openingProbability": 0.55
+    },
+    {
+      "metric": "REVENUE",
+      "comparator": ">=",
+      "threshold": "700000000",
+      "label": "Revenue ≥ $700M",
+      "basis": "year-ago quarter revenue $821M (as filed, accession 0001326380-25-000098) grown -14.7%",
+      "openingProbability": 0.3
+    },
+    {
+      "metric": "REVENUE",
+      "comparator": ">=",
+      "threshold": "733000000",
+      "label": "Revenue ≥ $733M",
+      "basis": "year-ago quarter revenue $821M (as filed, accession 0001326380-25-000098) grown -10.7%",
+      "openingProbability": 0.12
+    }
+  ],
+  "rules": {
+    "missingMetric": "A market whose figure does not appear in the qualifying release resolves INVALID: every YES and NO position redeems at $0.50.",
+    "delay": "If no qualifying release is filed by the deadline, the curator may push the deadline back, with a public reason, but never past maxDeadline. If none is filed by then, anyone can void the event and every position redeems at $0.50.",
+    "dispute": "Figures are asserted to the court with an evidence bundle and a bond. Anyone can dispute within the challenge window by matching the bond; the disputer can escalate to UMA's Optimistic Oracle V3 with the figures they say the release reports, and UMA's decision is final.",
+    "invalid": "Trading closes before the scheduled release. If the company files early, trading is closed at once."
+  },
+  "notes": [
+    "Strikes and opening prices drafted from GME earnings release, 8-K 0001326380-26-000050 (2026-09-08)."
+  ]
+}

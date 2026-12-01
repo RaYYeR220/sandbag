@@ -1,0 +1,76 @@
+{
+  "version": 1,
+  "event": {
+    "ticker": "LULU",
+    "company": "lululemon athletica inc.",
+    "cik": "0001397187",
+    "fiscalPeriod": "FY2026Q3",
+    "periodEnd": "2026-11-01",
+    "stock": {
+      "chainId": 8453,
+      "address": "0xB200000000000000000000989dc22D3656717734",
+      "symbol": "LULUc"
+    }
+  },
+  "schedule": {
+    "closeTime": "2026-12-08T20:00:00.000Z",
+    "expectedReportTime": "2026-12-08T21:05:00.000Z",
+    "deadline": "2026-12-11T21:05:00.000Z",
+    "maxDeadline": "2026-12-22T21:05:00.000Z"
+  },
+  "source": {
+    "primary": "SEC EDGAR, Form 8-K Item 2.02 (Results of Operations and Financial Condition), Exhibit 99.1 earnings release filed by CIK 1397187",
+    "rule": "The first Item 2.02 8-K accepted by EDGAR after this event was created that reports the fiscal quarter FY2026Q3; figures are taken from its condensed consolidated statement of operations for the three months ended in that quarter.",
+    "fallback": "If the release omits a statement of operations, the Form 10-Q (or 10-K) for FY2026Q3."
+  },
+  "metrics": [
+    {
+      "id": "REVENUE",
+      "definition": "Total revenue (or total net revenue / net sales, as labelled by the company) for the three months of fiscal FY2026Q3, GAAP, in US dollars, as presented in the statement of operations.",
+      "unit": "USD"
+    }
+  ],
+  "markets": [
+    {
+      "metric": "REVENUE",
+      "comparator": ">=",
+      "threshold": "2290000000",
+      "label": "Revenue ≥ $2.29B",
+      "basis": "low end of the company's own guidance range; source: LULU earnings release, 8-K 0001397187-26-000126 (2026-09-03): \"For the third quarter of 2026, the Company expects net revenue to be in the range of $2.290 billion to $2.320 billion, representing a decline of 10% to 11%.\"",
+      "openingProbability": 0.95
+    },
+    {
+      "metric": "REVENUE",
+      "comparator": ">=",
+      "threshold": "2310000000",
+      "label": "Revenue ≥ $2.31B",
+      "basis": "midpoint of the company's own guidance range; source: LULU earnings release, 8-K 0001397187-26-000126 (2026-09-03): \"For the third quarter of 2026, the Company expects net revenue to be in the range of $2.290 billion to $2.320 billion, representing a decline of 10% to 11%.\"",
+      "openingProbability": 0.88
+    },
+    {
+      "metric": "REVENUE",
+      "comparator": ">=",
+      "threshold": "2320000000",
+      "label": "Revenue ≥ $2.32B",
+      "basis": "top of the company's own guidance range; source: LULU earnings release, 8-K 0001397187-26-000126 (2026-09-03): \"For the third quarter of 2026, the Company expects net revenue to be in the range of $2.290 billion to $2.320 billion, representing a decline of 10% to 11%.\"",
+      "openingProbability": 0.75
+    },
+    {
+      "metric": "REVENUE",
+      "comparator": ">=",
+      "threshold": "2370000000",
+      "label": "Revenue ≥ $2.37B",
+      "basis": "2% above the top of the company's own range; source: LULU earnings release, 8-K 0001397187-26-000126 (2026-09-03): \"For the third quarter of 2026, the Company expects net revenue to be in the range of $2.290 billion to $2.320 billion, representing a decline of 10% to 11%.\"",
+      "openingProbability": 0.4
+    }
+  ],
+  "rules": {
+    "missingMetric": "A market whose figure does not appear in the qualifying release resolves INVALID: every YES and NO position redeems at $0.50.",
+    "delay": "If no qualifying release is filed by the deadline, the curator may push the deadline back, with a public reason, but never past maxDeadline. If none is filed by then, anyone can void the event and every position redeems at $0.50.",
+    "dispute": "Figures are asserted to the court with an evidence bundle and a bond. Anyone can dispute within the challenge window by matching the bond; the disputer can escalate to UMA's Optimistic Oracle V3 with the figures they say the release reports, and UMA's decision is final.",
+    "invalid": "Trading closes before the scheduled release. If the company files early, trading is closed at once."
+  },
+  "notes": [
+    "Strikes and opening prices drafted from LULU earnings release, 8-K 0001397187-26-000126 (2026-09-03)."
+  ]
+}

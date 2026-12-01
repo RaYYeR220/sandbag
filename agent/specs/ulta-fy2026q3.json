@@ -1,0 +1,76 @@
+{
+  "version": 1,
+  "event": {
+    "ticker": "ULTA",
+    "company": "ULTA BEAUTY, INC.",
+    "cik": "0001403568",
+    "fiscalPeriod": "FY2026Q3",
+    "periodEnd": "2026-10-31",
+    "stock": {
+      "chainId": 8453,
+      "address": "0xb20000000000000000000053d000bAC95662D1e4",
+      "symbol": "ULTAc"
+    }
+  },
+  "schedule": {
+    "closeTime": "2026-12-03T20:00:00.000Z",
+    "expectedReportTime": "2026-12-03T21:05:00.000Z",
+    "deadline": "2026-12-06T21:05:00.000Z",
+    "maxDeadline": "2026-12-17T21:05:00.000Z"
+  },
+  "source": {
+    "primary": "SEC EDGAR, Form 8-K Item 2.02 (Results of Operations and Financial Condition), Exhibit 99.1 earnings release filed by CIK 1403568",
+    "rule": "The first Item 2.02 8-K accepted by EDGAR after this event was created that reports the fiscal quarter FY2026Q3; figures are taken from its condensed consolidated statement of operations for the three months ended in that quarter.",
+    "fallback": "If the release omits a statement of operations, the Form 10-Q (or 10-K) for FY2026Q3."
+  },
+  "metrics": [
+    {
+      "id": "REVENUE",
+      "definition": "Total revenue (or total net revenue / net sales, as labelled by the company) for the three months of fiscal FY2026Q3, GAAP, in US dollars, as presented in the statement of operations.",
+      "unit": "USD"
+    }
+  ],
+  "markets": [
+    {
+      "metric": "REVENUE",
+      "comparator": ">=",
+      "threshold": "3000000000",
+      "label": "Revenue ≥ $3B",
+      "basis": "year-ago quarter revenue $2.858B (as filed, accession 0001104659-25-118458) grown 4.9%",
+      "openingProbability": 0.8
+    },
+    {
+      "metric": "REVENUE",
+      "comparator": ">=",
+      "threshold": "3110000000",
+      "label": "Revenue ≥ $3.11B",
+      "basis": "year-ago quarter revenue $2.858B (as filed, accession 0001104659-25-118458) grown 8.9%",
+      "openingProbability": 0.55
+    },
+    {
+      "metric": "REVENUE",
+      "comparator": ">=",
+      "threshold": "3230000000",
+      "label": "Revenue ≥ $3.23B",
+      "basis": "year-ago quarter revenue $2.858B (as filed, accession 0001104659-25-118458) grown 12.9%",
+      "openingProbability": 0.3
+    },
+    {
+      "metric": "REVENUE",
+      "comparator": ">=",
+      "threshold": "3340000000",
+      "label": "Revenue ≥ $3.34B",
+      "basis": "year-ago quarter revenue $2.858B (as filed, accession 0001104659-25-118458) grown 16.9%",
+      "openingProbability": 0.12
+    }
+  ],
+  "rules": {
+    "missingMetric": "A market whose figure does not appear in the qualifying release resolves INVALID: every YES and NO position redeems at $0.50.",
+    "delay": "If no qualifying release is filed by the deadline, the curator may push the deadline back, with a public reason, but never past maxDeadline. If none is filed by then, anyone can void the event and every position redeems at $0.50.",
+    "dispute": "Figures are asserted to the court with an evidence bundle and a bond. Anyone can dispute within the challenge window by matching the bond; the disputer can escalate to UMA's Optimistic Oracle V3 with the figures they say the release reports, and UMA's decision is final.",
+    "invalid": "Trading closes before the scheduled release. If the company files early, trading is closed at once."
+  },
+  "notes": [
+    "Strikes and opening prices drafted from ULTA earnings release, 8-K 0001104659-26-102438 (2026-08-27)."
+  ]
+}
