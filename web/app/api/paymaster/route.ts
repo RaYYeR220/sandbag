@@ -113,7 +113,20 @@ function withinCaps(op: Op): boolean {
  * - deployed: the canonical ERC-1967 proxy bytecode (exact code hash) pointing at an official implementation,
  *   or an EIP-7702 delegation straight to an official implementation.
  */
+const verified = new Map<string, number>(); // sender(+initCode) -> verified-at, positive results only
 async function isCoinbaseSmartWallet(op: Op): Promise<boolean> {
+  const key = `${op.sender.toLowerCase()}:${op.initCode === "0x" ? "" : keccak256(op.initCode)}`;
+  const seen = verified.get(key);
+  if (seen && Date.now() - seen < WINDOW_MS) return true;
+  const ok = await checkAccount(op);
+  if (ok) {
+    if (verified.size > 20_000) verified.clear();
+    verified.set(key, Date.now());
+  }
+  return ok;
+}
+
+async function checkAccount(op: Op): Promise<boolean> {
   try {
     if (op.initCode !== "0x") {
       if (op.initCode.length < 42) return false;
@@ -224,13 +237,17 @@ export async function POST(req: NextRequest) {
   if (typeof chainId !== "string" || Number(chainId) !== CHAIN_ID) return rpcError(body.id, "wrong chain");
   if (!withinCaps(op)) return rpcError(body.id, "gas limits too high");
 
+  // coarse per-IP cap before any outbound RPC work; the stricter caps below apply to validated requests
+  const ip = clientIp(req);
+  if (limited(`pre:${ip}`, 300)) return rpcError(body.id, "too many requests, try again shortly");
+
   const calls = innerCalls(op.callData);
   if (!calls || calls.length === 0 || calls.length > 6 || !calls.every((c) => callAllowed(op.sender, c))) {
     return rpcError(body.id, "only Sandbag calls are sponsored");
   }
   if (!(await isCoinbaseSmartWallet(op))) return rpcError(body.id, "unsupported account");
   // rate limits apply only to fully validated requests
-  if (limited(`ip:${clientIp(req)}`, 60) || limited(`sender:${op.sender.toLowerCase()}`, 30)) {
+  if (limited(`ip:${ip}`, 60) || limited(`sender:${op.sender.toLowerCase()}`, 30)) {
     return rpcError(body.id, "too many requests, try again shortly");
   }
 
