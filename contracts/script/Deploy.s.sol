@@ -45,7 +45,7 @@ contract Deploy is Script {
         d.oo = mainnet ? OOV3_BASE : OOV3_SEPOLIA;
 
         vm.startBroadcast(pk);
-        d.collateral = mainnet ? USDC_BASE : address(new TestUSD());
+        d.collateral = mainnet ? USDC_BASE : address(new TestUSD(d.owner));
         EventRegistry registry = new EventRegistry(d.owner, d.guardian);
         d.registry = address(registry);
         d.hub = address(new SandbagHub(d.owner, d.collateral, registry));

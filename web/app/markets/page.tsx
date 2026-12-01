@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { api, type EventListItem } from "@/lib/api";
 import { cents, strikeLabel, usd, utc } from "@/lib/format";
+import { IS_TESTNET } from "@/lib/config";
+import { ReplayButton } from "@/components/ReplayButton";
 
 export const dynamic = "force-dynamic";
 
@@ -22,6 +24,11 @@ export default async function MarketsPage() {
       <p className="mt-2 max-w-[640px] text-ink-2">
         One event per earnings release. Each line pays $1 if the reported figure clears it. Trading closes before the report.
       </p>
+      {IS_TESTNET && (
+        <div className="mt-8">
+          <ReplayButton />
+        </div>
+      )}
       <Group title="Open for trading" events={upcoming} now={now} />
       <Group title="Waiting for the filing" events={awaiting} now={now} />
       <Group title="Settled" events={settled} now={now} />
