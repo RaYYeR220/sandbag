@@ -4,6 +4,7 @@ import {
   getAddress,
   isAddress,
   isHex,
+  keccak256,
   parseAbi,
   slice,
   type Address,
@@ -31,6 +32,12 @@ const CBSW_IMPLEMENTATIONS = new Set(
   ["0x00000110dCdEdC9581cb5eCB8467282f2926534d", "0x000100abaad02f1cfC8Bbe32bD5a564817339E72"].map((a) => a.toLowerCase()),
 );
 const ERC1967_IMPL_SLOT = "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc";
+/** keccak256 of the 61-byte ERC-1967 proxy every Coinbase Smart Wallet account is deployed as. */
+const CBSW_PROXY_CODEHASH = "0xaaa52c8cc8a0e3fd27ce756cc6b4e70c51423e9b597b11f32d3e49f8b1fc890d";
+const factoryAbi = parseAbi([
+  "function createAccount(bytes[] owners, uint256 nonce)",
+  "function getAddress(bytes[] owners, uint256 nonce) view returns (address)",
+]);
 
 const CAPS = {
   callGasLimit: 2_000_000n,
@@ -100,14 +107,31 @@ function withinCaps(op: Op): boolean {
   return (Object.keys(CAPS) as (keyof typeof CAPS)[]).every((k) => BigInt(op[k]) <= CAPS[k]);
 }
 
+/**
+ * The sender must run the genuine Coinbase Smart Wallet logic, so its callData means exactly what we decoded:
+ * - undeployed: initCode calls an official factory, and that factory derives exactly this sender address;
+ * - deployed: the canonical ERC-1967 proxy bytecode (exact code hash) pointing at an official implementation,
+ *   or an EIP-7702 delegation straight to an official implementation.
+ */
 async function isCoinbaseSmartWallet(op: Op): Promise<boolean> {
-  if (op.initCode !== "0x" && op.initCode.length >= 42) {
-    return CBSW_FACTORIES.has(slice(op.initCode, 0, 20).toLowerCase());
-  }
   try {
+    if (op.initCode !== "0x") {
+      if (op.initCode.length < 42) return false;
+      const factory = slice(op.initCode, 0, 20);
+      if (!CBSW_FACTORIES.has(factory.toLowerCase())) return false;
+      const d = decodeFunctionData({ abi: factoryAbi, data: slice(op.initCode, 20) });
+      if (d.functionName !== "createAccount") return false;
+      const derived = await publicClient.readContract({ address: factory, abi: factoryAbi, functionName: "getAddress", args: d.args });
+      return same(derived, op.sender);
+    }
+    const code = await publicClient.getCode({ address: op.sender });
+    if (!code || code === "0x") return false;
+    if (code.toLowerCase().startsWith("0xef0100") && code.length === 48) {
+      return CBSW_IMPLEMENTATIONS.has(`0x${code.slice(8)}`.toLowerCase());
+    }
+    if (keccak256(code) !== CBSW_PROXY_CODEHASH) return false;
     const raw = await publicClient.getStorageAt({ address: op.sender, slot: ERC1967_IMPL_SLOT });
-    if (!raw) return false;
-    return CBSW_IMPLEMENTATIONS.has(`0x${raw.slice(-40)}`.toLowerCase());
+    return !!raw && CBSW_IMPLEMENTATIONS.has(`0x${raw.slice(-40)}`.toLowerCase());
   } catch {
     return false;
   }
@@ -152,15 +176,29 @@ function callAllowed(sender: Address, c: { target: Address; data: Hex; value: bi
   return false;
 }
 
-// Per-instance limiter keyed on the client IP (not attacker-chosen), plus a per-sender cap.
+// Per-instance sliding-window limiter. Keys expire individually; the map is pruned, never wiped, so flooding it
+// cannot reset anyone's counter. A shared store would make this global; the paymaster service enforces its own
+// per-account and total spend caps on top.
+const WINDOW_MS = 600_000;
 const hits = new Map<string, number[]>();
 function limited(key: string, max: number): boolean {
   const now = Date.now();
-  const recent = (hits.get(key) ?? []).filter((t) => now - t < 600_000);
+  const recent = (hits.get(key) ?? []).filter((t) => now - t < WINDOW_MS);
+  if (recent.length >= max) {
+    hits.set(key, recent);
+    return true;
+  }
   recent.push(now);
   hits.set(key, recent);
-  if (hits.size > 5_000) hits.clear();
-  return recent.length > max;
+  if (hits.size > 20_000) {
+    for (const [k, v] of hits) if (now - (v[v.length - 1] ?? 0) >= WINDOW_MS) hits.delete(k);
+  }
+  return false;
+}
+
+/** Client IP as set by the hosting edge (Vercel writes x-real-ip itself; client-supplied values are not trusted). */
+function clientIp(req: NextRequest): string {
+  return req.headers.get("x-real-ip") ?? req.headers.get("x-vercel-forwarded-for")?.split(",").pop()?.trim() ?? "unknown";
 }
 
 const rpcError = (id: unknown, message: string, code = -32000) =>
@@ -186,16 +224,15 @@ export async function POST(req: NextRequest) {
   if (typeof chainId !== "string" || Number(chainId) !== CHAIN_ID) return rpcError(body.id, "wrong chain");
   if (!withinCaps(op)) return rpcError(body.id, "gas limits too high");
 
-  const ip = (req.headers.get("x-forwarded-for") ?? req.headers.get("x-real-ip") ?? "unknown").split(",")[0]!.trim();
-  if (limited(`ip:${ip}`, 60) || limited(`sender:${op.sender.toLowerCase()}`, 30)) {
-    return rpcError(body.id, "too many requests, try again shortly");
-  }
-
   const calls = innerCalls(op.callData);
   if (!calls || calls.length === 0 || calls.length > 6 || !calls.every((c) => callAllowed(op.sender, c))) {
     return rpcError(body.id, "only Sandbag calls are sponsored");
   }
   if (!(await isCoinbaseSmartWallet(op))) return rpcError(body.id, "unsupported account");
+  // rate limits apply only to fully validated requests
+  if (limited(`ip:${clientIp(req)}`, 60) || limited(`sender:${op.sender.toLowerCase()}`, 30)) {
+    return rpcError(body.id, "too many requests, try again shortly");
+  }
 
   const upstream = await fetch(UPSTREAM, {
     method: "POST",
