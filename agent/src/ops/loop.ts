@@ -156,29 +156,47 @@ async function handleEvent(ctx: Ctx, eventId: bigint, markets: { id: bigint; met
   const state = STATE[a.state];
   const window = await publicClient.readContract({ address: deployment.court, abi: resolutionCourtAbi, functionName: "challengeWindow" });
 
-  if (state === "PENDING" && a.asserter.toLowerCase() !== account.address.toLowerCase()) {
-    // watchdog: re-read the filing and compare with what someone else asserted
-    const ours = evidenceFromUri(a.evidenceURI);
+  const mine = a.asserter.toLowerCase() === account.address.toLowerCase();
+  if (state === "PENDING" && !mine) {
+    // Watchdog for third-party assertions. Fail closed: unless the filing confirms every asserted figure AND the
+    // assertion leaves out nothing the filing reports for these markets, dispute (inside the window) or escalate
+    // to a human. We never settle a third-party assertion we could not verify.
+    const theirs = evidenceFromUri(a.evidenceURI);
     const res = await resolveEarnings({ ticker: spec.event.ticker, fiscalPeriod: spec.event.fiscalPeriod }).catch(() => null);
-    if (res && res.record.status !== "MISSING") {
-      const mismatch = a.metrics.some((mid, i) => {
-        const v = res.record.values[metricName(mid) as MetricKey];
-        return v?.agree && v.scaled && BigInt(v.scaled) !== a.values[i];
-      });
-      if (mismatch && ctx.now < BigInt(a.assertedAt) + BigInt(window)) {
+    const readable = !!res && res.record.status !== "MISSING" && new Date(res.filing.acceptanceDateTime).getTime() / 1000 >= Number(e.createdAt);
+    if (!readable) {
+      return log("NEEDS_HUMAN", "cannot verify a third-party assertion against the filing; not settling it", { ...tag, assertionId: live.toString() });
+    }
+    const asserted = new Map(a.metrics.map((mid, i) => [metricName(mid), a.values[i]!] as const));
+    const problems: string[] = [];
+    for (const [name, value] of asserted) {
+      const v = res!.record.values[name as MetricKey];
+      if (!v?.agree || !v.scaled) problems.push(`${name}: not confirmed by the filing`);
+      else if (BigInt(v.scaled) !== value) problems.push(`${name}: asserted ${value}, filing ${v.scaled}`);
+    }
+    for (const name of needed) {
+      const v = res!.record.values[name];
+      if (v?.agree && v.scaled && !asserted.has(name)) problems.push(`${name}: reported in the filing but left out`);
+    }
+    if (problems.length) {
+      if (ctx.now < BigInt(a.assertedAt) + BigInt(window)) {
         const bond = await publicClient.readContract({ address: deployment.court, abi: resolutionCourtAbi, functionName: "bond" });
         if (bond > 0n) await send(ctx, { address: deployment.bondToken, abi: erc20Abi, functionName: "approve", args: [deployment.court, bond], account, chain: ctx.c.chain });
         const h = await send(ctx, { address: deployment.court, abi: resolutionCourtAbi, functionName: "dispute", args: [live], account, chain: ctx.c.chain });
-        return log("NEEDS_HUMAN", "disputed a third-party assertion that disagrees with the filing; consider escalating to UMA", {
+        return log("NEEDS_HUMAN", "disputed a third-party assertion; escalate to UMA with the filing's figures", {
           ...tag,
           assertionId: live.toString(),
-          theirEvidence: ours?.source.accession,
+          problems,
+          theirAccession: theirs?.source.accession,
+          ourAccession: res!.filing.accession,
           tx: h,
         });
       }
+      return log("NEEDS_HUMAN", "third-party assertion disagrees with the filing but the window has closed", { ...tag, problems });
     }
   }
 
+  // Settle our own assertions, and third-party ones only after the checks above found nothing wrong.
   if (state === "PENDING" && ctx.now >= BigInt(a.assertedAt) + BigInt(window)) {
     const h = await send(ctx, { address: deployment.court, abi: resolutionCourtAbi, functionName: "finalize", args: [live], account, chain: ctx.c.chain });
     log("ACT", "settled after an unchallenged window", { ...tag, assertionId: live.toString(), tx: h });
