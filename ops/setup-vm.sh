@@ -16,8 +16,14 @@ corepack prepare pnpm@9.15.0 --activate
 id sandbag >/dev/null 2>&1 || useradd --system --create-home --home-dir /opt/sandbag-home sandbag
 mkdir -p /opt/sandbag /etc/sandbag
 tar -xzf "$SRC" -C /opt/sandbag
-chown -R sandbag:sandbag /opt/sandbag
-cd /opt/sandbag && sudo -u sandbag pnpm install --frozen-lockfile
+cd /opt/sandbag && pnpm install --frozen-lockfile
+# Code stays root-owned and read-only to the service; it may write only its data and cache directories.
+chown -R root:root /opt/sandbag
+chmod -R go-w /opt/sandbag
+for d in indexer/.ponder indexer/generated agent/.cache; do
+  mkdir -p "/opt/sandbag/$d"
+  chown -R sandbag:sandbag "/opt/sandbag/$d"
+done
 
 install -m 0644 /opt/sandbag/ops/systemd/sandbag-indexer.service /etc/systemd/system/
 install -m 0644 /opt/sandbag/ops/systemd/sandbag-resolver.service /etc/systemd/system/
