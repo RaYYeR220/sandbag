@@ -14,10 +14,13 @@ corepack enable
 corepack prepare pnpm@9.15.0 --activate
 
 id sandbag >/dev/null 2>&1 || useradd --system --create-home --home-dir /opt/sandbag-home sandbag
+# Dependencies (and their install scripts) are installed by an unprivileged build user, never by root.
+id sandbag-build >/dev/null 2>&1 || useradd --system --create-home --home-dir /opt/sandbag-build-home sandbag-build
 mkdir -p /opt/sandbag /etc/sandbag
-tar -xzf "$SRC" -C /opt/sandbag
-cd /opt/sandbag && pnpm install --frozen-lockfile
-# Code stays root-owned and read-only to the service; it may write only its data and cache directories.
+chown sandbag-build:sandbag-build /opt/sandbag
+sudo -u sandbag-build tar -xzf "$SRC" -C /opt/sandbag
+cd /opt/sandbag && sudo -u sandbag-build env HOME=/opt/sandbag-build-home pnpm install --frozen-lockfile
+# Then the code becomes root-owned and read-only to the service; it may write only its data and cache directories.
 chown -R root:root /opt/sandbag
 chmod -R go-w /opt/sandbag
 for d in indexer/.ponder indexer/generated agent/.cache; do
