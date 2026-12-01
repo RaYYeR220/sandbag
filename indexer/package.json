@@ -1,0 +1,23 @@
+{
+  "name": "@sandbag/indexer",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Indexes Sandbag events, markets, trades, positions and court activity; serves the app's read API and the public traction stats.",
+  "scripts": {
+    "dev": "ponder dev",
+    "start": "ponder start --schema ${DATABASE_SCHEMA:-sandbag}",
+    "codegen": "ponder codegen",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@sandbag/sdk": "workspace:*",
+    "hono": "^4.10.0",
+    "ponder": "0.18.9",
+    "viem": "^2.58.8"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "typescript": "^5.9.3"
+  }
+}
