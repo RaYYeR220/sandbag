@@ -1,0 +1,9 @@
+{
+  "name": "sandbag",
+  "private": true,
+  "packageManager": "pnpm@9.15.0",
+  "scripts": {
+    "test:contracts": "cd contracts && forge test",
+    "build:contracts": "cd contracts && forge build"
+  }
+}

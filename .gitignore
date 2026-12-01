@@ -1,0 +1,53 @@
+# deps / build
+node_modules/
+.next/
+out/
+dist/
+coverage/
+*.tsbuildinfo
+.turbo/
+.vercel/
+
+# foundry
+contracts/cache/
+contracts/out/
+contracts/broadcast/*/31337/
+contracts/broadcast/**/dry-run/
+
+# env / secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# working / internal artifacts (never published)
+BRIEF.md
+SHIP-STATE.md
+ALTERNATIVES.md
+ARCHITECTURE-DRAFT.md
+PLAN.md
+submission-packet.md
+x-post*.md
+.remember/
+MEMORY.md
+superpowers/
+docs/superpowers/
+.agents/
+.claude/
+*-internal/
+*-backup*
+*.bundle
+scratch/
+ui-prototypes/
+mockups/
+design-ref/
+variants/
+video/
+screencast/
+
+# os / editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
