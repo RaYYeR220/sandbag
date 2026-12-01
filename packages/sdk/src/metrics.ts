@@ -1,5 +1,5 @@
 import { hexToString, stringToHex, type Hex } from "viem";
-import type { MetricId } from "./spec.js";
+import type { MetricId } from "./spec.ts";
 
 /** Every figure is stored onchain as an integer scaled by 1e6 (USD, or USD per share). */
 export const VALUE_SCALE = 1_000_000n;

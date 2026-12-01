@@ -1,8 +1,8 @@
-export * from "./abi.js";
-export * from "./deployments.js";
-export * from "./spec.js";
-export * from "./metrics.js";
-export * from "./math.js";
+export * from "./abi.ts";
+export * from "./deployments.ts";
+export * from "./spec.ts";
+export * from "./metrics.ts";
+export * from "./math.ts";
 
 export const POSITION = { NO: 0, YES: 1 } as const;
 export const positionId = (marketId: bigint, outcome: 0 | 1): bigint => (marketId << 1n) | BigInt(outcome);

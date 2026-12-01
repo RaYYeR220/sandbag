@@ -13,7 +13,7 @@ import {
   toScaled,
   verifySpec,
   type EventSpec,
-} from "../src/index.js";
+} from "../src/index.ts";
 
 const spec: EventSpec = {
   version: 1,

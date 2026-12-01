@@ -1,0 +1,53 @@
+@import "tailwindcss";
+
+/* Tokens. The accent is an RGB triple so it can be composed with alpha per surface. */
+:root {
+  --ground: #f4f3ef;
+  --ink: #141413;
+  --ink-2: #4a4945;
+  --ink-3: #8a8882;
+  --ink-4: #b9b7b0;
+  --hair: rgb(20 20 19 / 0.1);
+  --accent: 255 74 28;
+  --radius: 10px;
+  --font-display: "General Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-body: "General Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
+
+@theme inline {
+  --color-ground: var(--ground);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-ink-3: var(--ink-3);
+  --color-ink-4: var(--ink-4);
+  --color-hair: var(--hair);
+  --color-accent: rgb(var(--accent));
+  --font-display: var(--font-display);
+  --font-sans: var(--font-body);
+  --font-mono: var(--font-mono);
+}
+
+html,
+body {
+  background: var(--ground);
+  color: var(--ink);
+  font-family: var(--font-body);
+  -webkit-font-smoothing: antialiased;
+}
+
+.num {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.hair {
+  border-color: var(--hair);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
