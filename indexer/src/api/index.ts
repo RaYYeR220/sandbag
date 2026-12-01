@@ -2,12 +2,12 @@ import { db } from "ponder:api";
 import schema from "ponder:schema";
 import { Hono } from "hono";
 import { cors } from "hono/cors";
-import { client, graphql, and, asc, count, desc, eq, inArray, sql, sum } from "ponder";
+import { graphql, and, asc, count, desc, eq, inArray, sql, sum } from "ponder";
 
 const app = new Hono();
 app.use("*", cors());
+// Read-only, curated routes plus GraphQL (depth-limited by Ponder). No raw SQL endpoint is exposed.
 app.use("/graphql", graphql({ db, schema }));
-app.use("/sql/*", client({ db, schema }));
 
 /** bigint-safe JSON */
 const json = (c: { body: (b: string, s?: number, h?: Record<string, string>) => Response }, data: unknown, maxAge = 5) =>
