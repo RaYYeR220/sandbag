@@ -10,6 +10,7 @@ import { cents, countdown, figure, metricInfo, prob, shortAddr, strikeLabel, usd
 import { execute } from "@/lib/tx";
 import { disputeCalls, finalizeCalls } from "@/lib/trade";
 import { TradePanel } from "./TradePanel";
+import { Evidence } from "./Evidence";
 
 export function EventView({
   initial,
@@ -207,10 +208,6 @@ function Resolution({ data, now, challengeWindow }: { data: EventDetail; now: nu
       detail: last ? (
         <span>
           {last.metrics.map((m, i) => `${metricInfo(m).label} ${figure(m, last.values[i]!)}`).join(" · ")} ·{" "}
-          <a href={last.evidenceURI} target="_blank" rel="noreferrer" className="underline">
-            evidence
-          </a>{" "}
-          ·{" "}
           <a href={txUrl(last.assertedTx)} target="_blank" rel="noreferrer" className="underline">
             tx
           </a>
@@ -265,6 +262,7 @@ function Resolution({ data, now, challengeWindow }: { data: EventDetail; now: nu
           </li>
         ))}
       </ol>
+      {last && <Evidence uri={last.evidenceURI} hash={last.evidenceHash} />}
       {last?.state === "PENDING" && (
         <div className="mt-4 flex gap-2">
           {now < last.assertedAt + challengeWindow ? (
