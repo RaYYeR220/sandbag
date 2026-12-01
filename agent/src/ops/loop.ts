@@ -1,0 +1,231 @@
+import { erc20Abi, type Hex } from "viem";
+import {
+  eventRegistryAbi,
+  metricId,
+  metricName,
+  resolutionCourtAbi,
+  sandbagHubAbi,
+  specFromDataUri,
+  type EventSpec,
+} from "@sandbag/sdk";
+import { clients } from "../chain/clients.ts";
+import { setMutableCacheTtl } from "../edgar/http.ts";
+import { resolveEarnings } from "../resolver.ts";
+import { METRICS, type MetricKey, type ResolutionRecord } from "../types.ts";
+import { buildEvidence, evidenceFromUri, evidenceToChain } from "./evidence.ts";
+
+/**
+ * The resolver's operating loop. Each pass, for every scheduled event:
+ *   - before close: watch EDGAR near the expected report time; if the release is already out, close trading early;
+ *   - after close: read the release with both methods and, only if they agree on every figure a market needs,
+ *     assert those figures to the court with the evidence bundle;
+ *   - settle unchallenged assertions once their window has passed;
+ *   - re-check assertions made by anyone else and dispute any that disagree with the filing;
+ *   - void events whose deadline passed with nothing settled.
+ * Anything it cannot decide on its own is logged as NEEDS_HUMAN and left alone.
+ */
+
+const STATUS = ["NONE", "SCHEDULED", "SETTLED", "INVALID"] as const;
+const STATE = ["NONE", "PENDING", "DISPUTED", "ESCALATED", "ACCEPTED", "OVERTURNED"] as const;
+const WATCH_BEFORE_REPORT = 3 * 3600;
+
+const log = (level: "INFO" | "ACT" | "NEEDS_HUMAN" | "ERROR", msg: string, extra: Record<string, unknown> = {}) =>
+  console.log(JSON.stringify({ t: new Date().toISOString(), level, msg, ...extra }));
+
+interface Ctx {
+  c: ReturnType<typeof clients>;
+  now: bigint;
+}
+
+async function marketsByEvent(ctx: Ctx): Promise<Map<bigint, { id: bigint; metric: Hex }[]>> {
+  const { publicClient, deployment } = ctx.c;
+  const count = await publicClient.readContract({ address: deployment.hub, abi: sandbagHubAbi, functionName: "marketCount" });
+  const out = new Map<bigint, { id: bigint; metric: Hex }[]>();
+  for (let i = 1n; i <= count; i++) {
+    const m = await publicClient.readContract({ address: deployment.hub, abi: sandbagHubAbi, functionName: "getMarket", args: [i] });
+    const list = out.get(m.eventId) ?? [];
+    list.push({ id: i, metric: m.metric });
+    out.set(m.eventId, list);
+  }
+  return out;
+}
+
+function figuresFor(rec: ResolutionRecord, needed: MetricKey[]): { ok: boolean; metrics: MetricKey[]; values: bigint[]; missing: MetricKey[]; disagree: MetricKey[] } {
+  const metrics: MetricKey[] = [];
+  const values: bigint[] = [];
+  const missing: MetricKey[] = [];
+  const disagree: MetricKey[] = [];
+  for (const m of needed) {
+    const v = rec.values[m];
+    if (!v || (!v.methods.table && !v.methods.llm)) missing.push(m);
+    else if (!v.agree || !v.scaled) disagree.push(m);
+    else {
+      metrics.push(m);
+      values.push(BigInt(v.scaled));
+    }
+  }
+  return { ok: disagree.length === 0 && metrics.length > 0, metrics, values, missing, disagree };
+}
+
+async function send(ctx: Ctx, req: Parameters<ReturnType<typeof clients>["walletClient"]["writeContract"]>[0]) {
+  const hash = await ctx.c.walletClient.writeContract(req);
+  const r = await ctx.c.publicClient.waitForTransactionReceipt({ hash });
+  if (r.status !== "success") throw new Error(`reverted ${hash}`);
+  return hash;
+}
+
+async function handleEvent(ctx: Ctx, eventId: bigint, markets: { id: bigint; metric: Hex }[]) {
+  const { publicClient, deployment, account } = ctx.c;
+  const e = await publicClient.readContract({ address: deployment.registry, abi: eventRegistryAbi, functionName: "getEvent", args: [eventId] });
+  if (STATUS[e.status] !== "SCHEDULED") return;
+  let spec: EventSpec;
+  try {
+    spec = specFromDataUri(e.specURI);
+  } catch {
+    return log("NEEDS_HUMAN", "spec unreadable", { eventId: eventId.toString() });
+  }
+  const tag = { eventId: eventId.toString(), ticker: spec.event.ticker, period: spec.event.fiscalPeriod };
+  const needed = [...new Set(markets.map((m) => metricName(m.metric)))].filter((m): m is MetricKey =>
+    (METRICS as readonly string[]).includes(m),
+  );
+
+  // ---- void after the deadline
+  const live = await publicClient.readContract({ address: deployment.court, abi: resolutionCourtAbi, functionName: "liveAssertionOf", args: [eventId] });
+  if (ctx.now > e.deadline && live === 0n) {
+    const h = await send(ctx, { address: deployment.registry, abi: eventRegistryAbi, functionName: "voidEvent", args: [eventId], account, chain: ctx.c.chain });
+    return log("ACT", "voided after deadline", { ...tag, tx: h });
+  }
+
+  // ---- before close: early-filing guard
+  if (ctx.now < e.closeTime) {
+    if (ctx.now + BigInt(WATCH_BEFORE_REPORT) < e.expectedReportTime) return;
+    const res = await resolveEarnings({ ticker: spec.event.ticker, fiscalPeriod: spec.event.fiscalPeriod, llm: false }).catch(() => null);
+    if (res && res.record.status !== "MISSING" && new Date(res.filing.acceptanceDateTime).getTime() / 1000 > Number(e.createdAt ?? 0n)) {
+      const h = await send(ctx, {
+        address: deployment.registry,
+        abi: eventRegistryAbi,
+        functionName: "closeEarly",
+        args: [eventId, `8-K ${res.filing.accession} accepted ${res.filing.acceptanceDateTime}`],
+        account,
+        chain: ctx.c.chain,
+      });
+      log("ACT", "closed early: release already filed", { ...tag, accession: res.filing.accession, tx: h });
+    }
+    return;
+  }
+
+  // ---- after close, no live assertion: read the filing and assert
+  if (live === 0n) {
+    const res = await resolveEarnings({ ticker: spec.event.ticker, fiscalPeriod: spec.event.fiscalPeriod }).catch((err) => {
+      log("INFO", "no qualifying release yet", { ...tag, reason: String(err?.message ?? err).slice(0, 120) });
+      return null;
+    });
+    if (!res || res.record.status === "MISSING") return;
+    if (new Date(res.filing.acceptanceDateTime).getTime() / 1000 < Number(e.createdAt ?? 0n)) return;
+    const f = figuresFor(res.record, needed);
+    if (!f.ok) return log("NEEDS_HUMAN", "readers disagree; not asserting", { ...tag, disagree: f.disagree, missing: f.missing });
+    if (f.missing.length) log("INFO", "metric not reported in the release; those markets will resolve INVALID", { ...tag, missing: f.missing });
+
+    const bundle = buildEvidence(eventId, res.record, f.metrics);
+    const ev = evidenceToChain(bundle);
+    const bond = await publicClient.readContract({ address: deployment.court, abi: resolutionCourtAbi, functionName: "bond" });
+    if (bond > 0n) {
+      const allowance = await publicClient.readContract({ address: deployment.bondToken, abi: erc20Abi, functionName: "allowance", args: [account.address, deployment.court] });
+      if (allowance < bond) {
+        await send(ctx, { address: deployment.bondToken, abi: erc20Abi, functionName: "approve", args: [deployment.court, bond * 20n], account, chain: ctx.c.chain });
+      }
+    }
+    const h = await send(ctx, {
+      address: deployment.court,
+      abi: resolutionCourtAbi,
+      functionName: "assertValues",
+      args: [eventId, f.metrics.map((m) => metricId(m)), f.values, ev.hash, ev.uri],
+      account,
+      chain: ctx.c.chain,
+    });
+    return log("ACT", "asserted figures from the filing", {
+      ...tag,
+      accession: res.filing.accession,
+      figures: Object.fromEntries(f.metrics.map((m, i) => [m, f.values[i]!.toString()])),
+      tx: h,
+    });
+  }
+
+  // ---- a live assertion exists
+  const a = await publicClient.readContract({ address: deployment.court, abi: resolutionCourtAbi, functionName: "getAssertion", args: [live] });
+  const state = STATE[a.state];
+  const window = await publicClient.readContract({ address: deployment.court, abi: resolutionCourtAbi, functionName: "challengeWindow" });
+
+  if (state === "PENDING" && a.asserter.toLowerCase() !== account.address.toLowerCase()) {
+    // watchdog: re-read the filing and compare with what someone else asserted
+    const ours = evidenceFromUri(a.evidenceURI);
+    const res = await resolveEarnings({ ticker: spec.event.ticker, fiscalPeriod: spec.event.fiscalPeriod }).catch(() => null);
+    if (res && res.record.status !== "MISSING") {
+      const mismatch = a.metrics.some((mid, i) => {
+        const v = res.record.values[metricName(mid) as MetricKey];
+        return v?.agree && v.scaled && BigInt(v.scaled) !== a.values[i];
+      });
+      if (mismatch && ctx.now < BigInt(a.assertedAt) + BigInt(window)) {
+        const bond = await publicClient.readContract({ address: deployment.court, abi: resolutionCourtAbi, functionName: "bond" });
+        if (bond > 0n) await send(ctx, { address: deployment.bondToken, abi: erc20Abi, functionName: "approve", args: [deployment.court, bond], account, chain: ctx.c.chain });
+        const h = await send(ctx, { address: deployment.court, abi: resolutionCourtAbi, functionName: "dispute", args: [live], account, chain: ctx.c.chain });
+        return log("NEEDS_HUMAN", "disputed a third-party assertion that disagrees with the filing; consider escalating to UMA", {
+          ...tag,
+          assertionId: live.toString(),
+          theirEvidence: ours?.source.accession,
+          tx: h,
+        });
+      }
+    }
+  }
+
+  if (state === "PENDING" && ctx.now >= BigInt(a.assertedAt) + BigInt(window)) {
+    const h = await send(ctx, { address: deployment.court, abi: resolutionCourtAbi, functionName: "finalize", args: [live], account, chain: ctx.c.chain });
+    log("ACT", "settled after an unchallenged window", { ...tag, assertionId: live.toString(), tx: h });
+    for (const m of markets) {
+      await send(ctx, { address: deployment.hub, abi: sandbagHubAbi, functionName: "resolve", args: [m.id], account, chain: ctx.c.chain }).catch(() => undefined);
+    }
+    return;
+  }
+  if (state === "DISPUTED") {
+    const esc = await publicClient.readContract({ address: deployment.court, abi: resolutionCourtAbi, functionName: "escalationWindow" });
+    if (ctx.now >= BigInt(a.disputedAt) + BigInt(esc)) {
+      const h = await send(ctx, { address: deployment.court, abi: resolutionCourtAbi, functionName: "finalize", args: [live], account, chain: ctx.c.chain });
+      return log("ACT", "dispute was not escalated in time; original figures settled", { ...tag, tx: h });
+    }
+    return log("NEEDS_HUMAN", "assertion disputed; waiting for escalation window", { ...tag, assertionId: live.toString() });
+  }
+}
+
+export async function pass() {
+  const c = clients("agent");
+  const ctx: Ctx = { c, now: BigInt(Math.floor(Date.now() / 1000)) };
+  const count = await c.publicClient.readContract({ address: c.deployment.registry, abi: eventRegistryAbi, functionName: "eventCount" });
+  const byEvent = await marketsByEvent(ctx);
+  for (let id = 1n; id <= count; id++) {
+    try {
+      await handleEvent(ctx, id, byEvent.get(id) ?? []);
+    } catch (err) {
+      log("ERROR", "pass failed for event", { eventId: id.toString(), error: String((err as Error)?.message ?? err).slice(0, 300) });
+    }
+  }
+}
+
+async function main() {
+  setMutableCacheTtl(30_000); // EDGAR submissions are re-read at most every 30 s
+  const every = Number(process.env.LOOP_SECONDS ?? 60) * 1000;
+  const once = process.argv.includes("--once");
+  log("INFO", "resolver loop started", { agent: clients("agent").account.address, every });
+  do {
+    await pass().catch((err) => log("ERROR", "pass failed", { error: String(err?.message ?? err).slice(0, 300) }));
+    if (once) break;
+    await new Promise((r) => setTimeout(r, every));
+  } while (true);
+}
+
+if (process.argv[1]?.endsWith("loop.ts")) {
+  main().catch((err) => {
+    log("ERROR", "fatal", { error: String(err?.message ?? err) });
+    process.exit(1);
+  });
+}

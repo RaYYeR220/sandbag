@@ -224,6 +224,11 @@ export const eventRegistryAbi = [
             "internalType": "uint64"
           },
           {
+            "name": "createdAt",
+            "type": "uint64",
+            "internalType": "uint64"
+          },
+          {
             "name": "status",
             "type": "uint8",
             "internalType": "enum IEventRegistry.Status"

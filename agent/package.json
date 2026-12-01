@@ -14,7 +14,8 @@
     "eval:render": "tsx eval/render.ts",
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
-    "curate": "tsx src/curate/cli.ts"
+    "curate": "tsx src/curate/cli.ts",
+    "loop": "tsx src/ops/loop.ts"
   },
   "dependencies": {
     "cheerio": "^1.2.0",

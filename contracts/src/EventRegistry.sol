@@ -21,6 +21,7 @@ contract EventRegistry is IEventRegistry, Ownable {
         uint64 expectedReportTime; // scheduled release
         uint64 deadline; // a settled value must exist by this time, else the event can be voided
         uint64 maxDeadline; // hard cap on extensions, part of the spec
+        uint64 createdAt; // block time the terms were frozen; a qualifying filing must come after it
         Status status;
         bytes32 specHash; // keccak256 of the canonical spec document
         bytes32 evidenceHash; // set at settlement: hash of the evidence bundle the values came from
@@ -111,6 +112,7 @@ contract EventRegistry is IEventRegistry, Ownable {
         e.expectedReportTime = expectedReportTime;
         e.deadline = deadline;
         e.maxDeadline = maxDeadline;
+        e.createdAt = uint64(block.timestamp);
         e.status = Status.SCHEDULED;
         e.specHash = specHash;
         e.ticker = ticker;

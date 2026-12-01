@@ -44,7 +44,11 @@ export async function resolveEarnings(opts: ResolveEarningsOptions): Promise<Ear
     { llm: opts.llm ?? { purpose: "resolve" } },
   );
 
-  const periodEnd = periodKeyToDate(res.tableResult.periodKey) ?? res.llmResult?.periodEnd ?? null;
+  // The reporting period must be established, and both readers must agree on it when both report one.
+  const tablePeriod = periodKeyToDate(res.tableResult.periodKey);
+  const llmPeriod = res.llmResult?.periodEnd && /^\d{4}-\d{2}-\d{2}$/.test(res.llmResult.periodEnd) ? res.llmResult.periodEnd : null;
+  const periodsConflict = !!tablePeriod && !!llmPeriod && tablePeriod !== llmPeriod;
+  const periodEnd = periodsConflict ? null : (tablePeriod ?? llmPeriod);
   let inferred = "";
   if (periodEnd && subs.fiscalYearEnd) {
     let offset = 0;
@@ -55,9 +59,15 @@ export async function resolveEarnings(opts: ResolveEarningsOptions): Promise<Ear
     }
     inferred = fiscalPeriodLabel(periodEnd, subs.fiscalYearEnd, offset);
   }
-  if (!opts.fiscalPeriod) res.record.fiscalPeriod = inferred;
-  else if (inferred && inferred !== opts.fiscalPeriod) {
-    // The release reports a different quarter than the market asks about.
+  if (!opts.fiscalPeriod) {
+    res.record.fiscalPeriod = inferred;
+    if (!inferred) {
+      res.record.status = "MISSING";
+      res.record.values = {};
+    }
+  } else if (!inferred || inferred !== opts.fiscalPeriod) {
+    // Fail closed: an unknown period, conflicting readers, or a different quarter than the market asks about
+    // means nothing from this release may be asserted for this market.
     res.record.status = "MISSING";
     res.record.values = {};
   }

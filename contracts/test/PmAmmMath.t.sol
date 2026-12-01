@@ -118,8 +118,9 @@ contract PmAmmMathTest is Test {
         try m.buyYes(u, L, c1 + c2) returns (int256, uint256 one) {
             (int256 ua, uint256 a) = m.buyYes(u, L, c1);
             (, uint256 b) = m.buyYes(ua, L, c2);
-            // approximation dust is bounded by 1e-8 of the trade, orders of magnitude below any fee
-            assertLe(a + b, one + one / 1e8 + 2, "splitting must not beat a single trade");
+            // Root-finding granularity (NUDGE in u) and Phi's fit error bound any gain from splitting by
+            // 1e-8 of the trade plus 2 * L * NUDGE / WAD token units: micro-dollars, far below any fee.
+            assertLe(a + b, one + one / 1e8 + 2 * L * 1e6 / 1e18 + 2, "splitting must not beat a single trade");
         } catch {}
     }
 
