@@ -1,0 +1,2422 @@
+{
+  "generatedAt": "2026-12-01T13:59:32.144Z",
+  "cases": [
+    {
+      "id": "AAPL-FY2026Q4",
+      "set": "dev",
+      "ticker": "AAPL",
+      "cik": 320193,
+      "fiscalPeriod": "FY2026Q4",
+      "fiscalYearEnd": "0925",
+      "accession": "0000320193-26-000024",
+      "acceptanceDateTime": "2026-11-02T21:30:23.000Z",
+      "exhibitUrl": "https://www.sec.gov/Archives/edgar/data/320193/000032019326000024/a8-kex991q4202609262026.htm",
+      "exhibitSha256": "0f4b107438edd7abfde40fbb98984eae27b78b94c976354f6e11313e61eff11e",
+      "periodicAccession": "0000320193-26-000026",
+      "periodicForm": "10-K",
+      "periodEnd": "2026-09-26",
+      "key": {
+        "fiscalPeriod": "FY2026Q4",
+        "REVENUE": {
+          "value": 114477000000,
+          "concept": "RevenueFromContractWithCustomerExcludingAssessedTax",
+          "accn": "0000320193-26-000026",
+          "derived": "fiscal year minus nine-month YTD"
+        },
+        "EPS_GAAP_DILUTED": null
+      },
+      "traps": [
+        "net_sales_label",
+        "q4_from_annual"
+      ]
+    },
+    {
+      "id": "AAPL-FY2026Q3",
+      "set": "dev",
+      "ticker": "AAPL",
+      "cik": 320193,
+      "fiscalPeriod": "FY2026Q3",
+      "fiscalYearEnd": "0925",
+      "accession": "0000320193-26-000018",
+      "acceptanceDateTime": "2026-07-30T20:30:28.000Z",
+      "exhibitUrl": "https://www.sec.gov/Archives/edgar/data/320193/000032019326000018/a8-kex991q3202606272026.htm",
+      "exhibitSha256": "e62d86cd6397c55e23aa295eb6eafa56655a799236f49fdbe2b7759d219604d3",
+      "periodicAccession": "0000320193-26-000020",
+      "periodicForm": "10-Q",
+      "periodEnd": "2026-06-27",
+      "key": {
+        "fiscalPeriod": "FY2026Q3",
+        "REVENUE": {
+          "value": 109417000000,
+          "concept": "RevenueFromContractWithCustomerExcludingAssessedTax",
+          "accn": "0000320193-26-000020"
+        },
+        "EPS_GAAP_DILUTED": {
+          "value": 2.02,
+          "concept": "EarningsPerShareDiluted",
+          "accn": "0000320193-26-000020"
+        }
+      },
+      "traps": [
+        "net_sales_label"
+      ]
+    },
+    {
+      "id": "MSFT-FY2027Q1",
+      "set": "dev",
+      "ticker": "MSFT",
+      "cik": 789019,
+      "fiscalPeriod": "FY2027Q1",
+      "fiscalYearEnd": "0630",
+      "accession": "0001193125-26-436122",
+      "acceptanceDateTime": "2026-10-28T20:04:44.000Z",
+      "exhibitUrl": "https://www.sec.gov/Archives/edgar/data/789019/000119312526436122/msft-ex99_1.htm",
+      "exhibitSha256": "aa40ed10a9fcda4b246a5c70c5f8199c8b50a0066789155f01e569a97a4b2d37",
+      "periodicAccession": "0001193125-26-436133",
+      "periodicForm": "10-Q",
+      "periodEnd": "2026-09-30",
+      "key": {
+        "fiscalPeriod": "FY2027Q1",
+        "REVENUE": {
+          "value": 92279000000,
+          "concept": "RevenueFromContractWithCustomerExcludingAssessedTax",
+          "accn": "0001193125-26-436133"
+        },
+        "EPS_GAAP_DILUTED": {
+          "value": 4.92,
+          "concept": "EarningsPerShareDiluted",
+          "accn": "0001193125-26-436133"
+        }
+      },
+      "traps": [
+        "gaap_vs_nongaap_side_by_side"
+      ]
+    },
+    {
+      "id": "MSFT-FY2026Q4",
+      "set": "dev",
+      "ticker": "MSFT",
+      "cik": 789019,
+      "fiscalPeriod": "FY2026Q4",
+      "fiscalYearEnd": "0630",
+      "accession": "0001193125-26-323632",
+      "acceptanceDateTime": "2026-07-29T20:04:53.000Z",
+      "exhibitUrl": "https://www.sec.gov/Archives/edgar/data/789019/000119312526323632/msft-ex99_1.htm",
+      "exhibitSha256": "45bbf3d4bf15c252f0b4dfdaf9bedd313c9366ed1dbe5ff47e4c76700f3d55e6",
+      "periodicAccession": "0001193125-26-323660",
+      "periodicForm": "10-K",
+      "periodEnd": "2026-06-30",
+      "key": {
+        "fiscalPeriod": "FY2026Q4",
+        "REVENUE": {
+          "value": 90007000000,
+          "concept": "RevenueFromContractWithCustomerExcludingAssessedTax",
+          "accn": "0001193125-26-323660",
+          "derived": "fiscal year minus nine-month YTD"
+        },
+        "EPS_GAAP_DILUTED": null
+      },
+      "traps": [
+        "q4_from_annual"
+      ]
+    },
+    {
+      "id": "NVDA-FY2027Q2",
+      "set": "dev",
+      "ticker": "NVDA",
+      "cik": 1045810,
+      "fiscalPeriod": "FY2027Q2",
+      "fiscalYearEnd": "0131",
+      "accession": "0001045810-26-000073",
+      "acceptanceDateTime": "2026-08-26T20:21:19.000Z",
+      "exhibitUrl": "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000073/q2fy27pr.htm",
+      "exhibitSha256": "7aded9632fb92d02540b9b55681391b6fdf6a8fe74c0f71c67ee442da4747207",
+      "periodicAccession": "0001045810-26-000075",
+      "periodicForm": "10-Q",
+      "periodEnd": "2026-07-26",
+      "key": {
+        "fiscalPeriod": "FY2027Q2",
+        "REVENUE": {
+          "value": 96221000000,
+          "concept": "Revenues",
+          "accn": "0001045810-26-000075"
+        },
+        "EPS_GAAP_DILUTED": {
+          "value": 2.46,
+          "concept": "EarningsPerShareDiluted",
+          "accn": "0001045810-26-000075"
+        }
+      },
+      "traps": []
+    },
+    {
+      "id": "NVDA-FY2027Q1",
+      "set": "dev",
+      "ticker": "NVDA",
+      "cik": 1045810,
+      "fiscalPeriod": "FY2027Q1",
+      "fiscalYearEnd": "0131",
+      "accession": "0001045810-26-000051",
+      "acceptanceDateTime": "2026-05-20T20:21:19.000Z",
+      "exhibitUrl": "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000051/q1fy27pr.htm",
+      "exhibitSha256": "64da7be20d7e45fe9eae12a51d44a2871fb7820957cd50042050755ab262ebad",
+      "periodicAccession": "0001045810-26-000052",
+      "periodicForm": "10-Q",
+      "periodEnd": "2026-04-26",
+      "key": {
+        "fiscalPeriod": "FY2027Q1",
+        "REVENUE": {
+          "value": 81615000000,
+          "concept": "Revenues",
+          "accn": "0001045810-26-000052"
+        },
+        "EPS_GAAP_DILUTED": {
+          "value": 2.39,
+          "concept": "EarningsPerShareDiluted",
+          "accn": "0001045810-26-000052"
+        }
+      },
+      "traps": [
+        "gaap_vs_nongaap_eps"
+      ]
+    },
+    {
+      "id": "GOOGL-FY2026Q3",
+      "set": "dev",
+      "ticker": "GOOGL",
+      "cik": 1652044,
+      "fiscalPeriod": "FY2026Q3",
+      "fiscalYearEnd": "1231",
+      "accession": "0001652044-26-000080",
+      "acceptanceDateTime": "2026-10-28T20:01:33.000Z",
+      "exhibitUrl": "https://www.sec.gov/Archives/edgar/data/1652044/000165204426000080/googexhibit991q32026.htm",
+      "exhibitSha256": "c1afb18e3fc09f977eba39d9a05d51cc51921f04406b0489c67e0dcf0f8a7705",
+      "periodicAccession": "0001652044-26-000084",
+      "periodicForm": "10-Q",
+      "periodEnd": "2026-09-30",
+      "key": {
+        "fiscalPeriod": "FY2026Q3",
+        "REVENUE": {
+          "value": 127577000000,
+          "concept": "Revenues",
+          "accn": "0001652044-26-000084"
+        },
+        "EPS_GAAP_DILUTED": {
+          "value": 2.12,
+          "concept": "EarningsPerShareDiluted",
+          "accn": "0001652044-26-000084"
+        }
+      },
+      "traps": []
+    },
+    {
+      "id": "GOOGL-FY2026Q2",
+      "set": "dev",
+      "ticker": "GOOGL",
+      "cik": 1652044,
+      "fiscalPeriod": "FY2026Q2",
+      "fiscalYearEnd": "1231",
+      "accession": "0001652044-26-000066",
+      "acceptanceDateTime": "2026-07-22T20:01:36.000Z",
+      "exhibitUrl": "https://www.sec.gov/Archives/edgar/data/1652044/000165204426000066/googexhibit991q22026.htm",
+      "exhibitSha256": "1101f5754512ab4d246b937e439a1d6a871e83d0f93d88e86cf6d6ea9034abb1",
+      "periodicAccession": "0001652044-26-000071",
+      "periodicForm": "10-Q",
+      "periodEnd": "2026-06-30",
+      "key": {
+        "fiscalPeriod": "FY2026Q2",
+        "REVENUE": {
+          "value": 119796000000,
+          "concept": "Revenues",
+          "accn": "0001652044-26-000071"
+        },
+        "EPS_GAAP_DILUTED": {
+          "value": 9.11,
+          "concept": "EarningsPerShareDiluted",
+          "accn": "0001652044-26-000071"
+        }
+      },
+      "traps": []
+    },
+    {
+      "id": "AMZN-FY2026Q3",
+      "set": "dev",
+      "ticker": "AMZN",
+      "cik": 1018724,
+      "fiscalPeriod": "FY2026Q3",
+      "fiscalYearEnd": "1231",
+      "accession": "0001018724-26-000038",
+      "acceptanceDateTime": "2026-10-29T20:05:27.000Z",
+      "exhibitUrl": "https://www.sec.gov/Archives/edgar/data/1018724/000101872426000038/amzn-20260930xex991.htm",
+      "exhibitSha256": "fb175a7037c8155f0236e44020cc5996286ea85f14ad0228a25f39cc480ac985",
+      "periodicAccession": "0001018724-26-000040",
+      "periodicForm": "10-Q",
+      "periodEnd": "2026-09-30",
+      "key": {
+        "fiscalPeriod": "FY2026Q3",
+        "REVENUE": {
+          "value": 201944000000,
+          "concept": "RevenueFromContractWithCustomerExcludingAssessedTax",
+          "accn": "0001018724-26-000040"
+        },
+        "EPS_GAAP_DILUTED": {
+          "value": 1.89,
+          "concept": "EarningsPerShareDiluted",
+          "accn": "0001018724-26-000040"
+        }
+      },
+      "traps": [
+        "net_sales_label"
+      ]
+    },
+    {
+      "id": "AMZN-FY2026Q2",
+      "set": "dev",
+      "ticker": "AMZN",
+      "cik": 1018724,
+      "fiscalPeriod": "FY2026Q2",
+      "fiscalYearEnd": "1231",
+      "accession": "0001018724-26-000024",
+      "acceptanceDateTime": "2026-07-30T20:06:23.000Z",
+      "exhibitUrl": "https://www.sec.gov/Archives/edgar/data/1018724/000101872426000024/amzn-20260630xex991.htm",
+      "exhibitSha256": "cbff8fd41abd7fcffe20d20fe1ec266643f751f5d9339f2a9f7e87c598d0ba35",
+      "periodicAccession": "0001018724-26-000026",
+      "periodicForm": "10-Q",
+      "periodEnd": "2026-06-30",
+      "key": {
+        "fiscalPeriod": "FY2026Q2",
+        "REVENUE": {
+          "value": 200606000000,
+          "concept": "RevenueFromContractWithCustomerExcludingAssessedTax",
+          "accn": "0001018724-26-000026"
+        },
+        "EPS_GAAP_DILUTED": {
+          "value": 5.75,
+          "concept": "EarningsPerShareDiluted",
+          "accn": "0001018724-26-000026"
+        }
+      },
+      "traps": [
+        "net_sales_label"
+      ]
+    },
+    {
+      "id": "META-FY2026Q3",
+      "set": "dev",
+      "ticker": "META",
+      "cik": 1326801,
+      "fiscalPeriod": "FY2026Q3",
+      "fiscalYearEnd": "1231",
+      "accession": "0001628280-26-066700",
+      "acceptanceDateTime": "2026-10-21T20:03:35.000Z",
+      "exhibitUrl": "https://www.sec.gov/Archives/edgar/data/1326801/000162828026066700/meta-09302026xexhibit991.htm",
+      "exhibitSha256": "3c790bb908bcdbe12d0a9253be662d0f092ce524a223ecd1659fda2467ab359b",
+      "periodicAccession": "0001628280-26-066773",
+      "periodicForm": "10-Q",
+      "periodEnd": "2026-09-30",
+      "key": {
+        "fiscalPeriod": "FY2026Q3",
+        "REVENUE": {
+          "value": 64601000000,
+          "concept": "RevenueFromContractWithCustomerExcludingAssessedTax",
+          "accn": "0001628280-26-066773"
+        },
+        "EPS_GAAP_DILUTED": {
+          "value": 3.83,
+          "concept": "EarningsPerShareDiluted",
+          "accn": "0001628280-26-066773"
+        }
+      },
+      "traps": []
+    },
+    {
+      "id": "META-FY2026Q2",
+      "set": "dev",
+      "ticker": "META",
+      "cik": 1326801,
+      "fiscalPeriod": "FY2026Q2",
+      "fiscalYearEnd": "1231",
+      "accession": "0001628280-26-050596",
+      "acceptanceDateTime": "2026-07-29T20:03:23.000Z",
+      "exhibitUrl": "https://www.sec.gov/Archives/edgar/data/1326801/000162828026050596/meta-06302026xexhibit991.htm",
+      "exhibitSha256": "5b5a4f51865a378e3723e6c18a652402f234c3ee26114ad968fa483c04ca482c",
+      "periodicAccession": "0001628280-26-050705",
+      "periodicForm": "10-Q",
+      "periodEnd": "2026-06-30",
+      "key": {
+        "fiscalPeriod": "FY2026Q2",
+        "REVENUE": {
+          "value": 60801000000,
+          "concept": "RevenueFromContractWithCustomerExcludingAssessedTax",
+          "accn": "0001628280-26-050705"
+        },
+        "EPS_GAAP_DILUTED": {
+          "value": 6.18,
+          "concept": "EarningsPerShareDiluted",
+          "accn": "0001628280-26-050705"
+        }
+      },
+      "traps": []
+    },
+    {
+      "id": "TSLA-FY2026Q3",
+      "set": "dev",
+      "ticker": "TSLA",
+      "cik": 1318605,
+      "fiscalPeriod": "FY2026Q3",
+      "fiscalYearEnd": "1231",
+      "accession": "0001628280-26-066738",
+      "acceptanceDateTime": "2026-10-21T20:41:42.000Z",
+      "exhibitUrl": "https://www.sec.gov/Archives/edgar/data/1318605/000162828026066738/exhibit9914.htm",
+      "exhibitSha256": "aa434bb3a04d411d8e23e9aacfede348c484c036de4938bc94f0b6e2ac4dd158",
+      "periodicAccession": "0001628280-26-066775",
+      "periodicForm": "10-Q",
+      "periodEnd": "2026-09-30",
+      "key": {
+        "fiscalPeriod": "FY2026Q3",
+        "REVENUE": {
+          "value": 28046000000,
+          "concept": "Revenues",
+          "accn": "0001628280-26-066775",
+          "alternatives": [
+            {
+              "concept": "Revenues",
+              "value": 28046000000
+            },
+            {
+              "concept": "RevenueFromContractWithCustomerExcludingAssessedTax",
+              "value": 28046000000
+            }
+          ]
+        },
+        "EPS_GAAP_DILUTED": {
+          "value": 0.22,
+          "concept": "EarningsPerShareDiluted",
+          "accn": "0001628280-26-066775"
+        }
+      },
+      "traps": [
+        "gaap_vs_nongaap_eps",
+        "flat_text_statements"
+      ]
+    },
+    {
+      "id": "TSLA-FY2026Q2",
+      "set": "dev",
+      "ticker": "TSLA",
+      "cik": 1318605,
+      "fiscalPeriod": "FY2026Q2",
+      "fiscalYearEnd": "1231",
+      "accession": "0001628280-26-049213",
+      "acceptanceDateTime": "2026-07-22T20:35:52.000Z",
+      "exhibitUrl": "https://www.sec.gov/Archives/edgar/data/1318605/000162828026049213/exhibit991.htm",
+      "exhibitSha256": "dd966a27edd950d3d08d01491a3f94eddda7f0c4ca399e75710ac33ec11d967a",
+      "periodicAccession": "0001628280-26-049270",
+      "periodicForm": "10-Q",
+      "periodEnd": "2026-06-30",
+      "key": {
+        "fiscalPeriod": "FY2026Q2",
+        "REVENUE": {
+          "value": 28236000000,
+          "concept": "Revenues",
+          "accn": "0001628280-26-049270",
+          "alternatives": [
+            {
+              "concept": "Revenues",
+              "value": 28236000000
+            },
+            {
+              "concept": "RevenueFromContractWithCustomerExcludingAssessedTax",
+              "value": 28236000000
+            }
+          ]
+        },
+        "EPS_GAAP_DILUTED": {
+          "value": 0.32,
+          "concept": "EarningsPerShareDiluted",
+          "accn": "0001628280-26-049270"
+        }
+      },
+      "traps": [
+        "flat_text_statements"
+      ]
+    },
+    {
+      "id": "ORCL-FY2027Q1",
+      "set": "dev",
+      "ticker": "ORCL",
+      "cik": 1341439,
+      "fiscalPeriod": "FY2027Q1",
+      "fiscalYearEnd": "0531",
+      "accession": "0001193125-26-387905",
+      "acceptanceDateTime": "2026-09-10T20:16:50.000Z",
+      "exhibitUrl": "https://www.sec.gov/Archives/edgar/data/1341439/000119312526387905/orcl-ex99_1.htm",
+      "exhibitSha256": "e40d96903a509eb283c827ddeb33a38360660cfdd9282832b08a07884d1e26c4",
+      "periodicAccession": "0001193125-26-389274",
+      "periodicForm": "10-Q",
+      "periodEnd": "2026-08-31",
+      "key": {
+        "fiscalPeriod": "FY2026Q1",
+        "REVENUE": {
+          "value": 19345000000,
+          "concept": "RevenueFromContractWithCustomerExcludingAssessedTax",
+          "accn": "0001193125-26-389274"
+        },
+        "EPS_GAAP_DILUTED": {
+          "value": 1.56,
+          "concept": "EarningsPerShareDiluted",
+          "accn": "0001193125-26-389274"
+        }
+      },
+      "traps": [
+        "gaap_vs_nongaap_eps"
+      ]
+    },
+    {
+      "id": "ORCL-FY2026Q4",
+      "set": "dev",
+      "ticker": "ORCL",
+      "cik": 1341439,
+      "fiscalPeriod": "FY2026Q4",
+      "fiscalYearEnd": "0531",
+      "accession": "0001193125-26-265848",
+      "acceptanceDateTime": "2026-06-10T20:13:46.000Z",
+      "exhibitUrl": "https://www.sec.gov/Archives/edgar/data/1341439/000119312526265848/orcl-ex99_1.htm",
+      "exhibitSha256": "049dcf680e9b473781e1b7f0ca19a24f389a6bc3df143a26cd73868d85dfa07b",
+      "periodicAccession": "0001193125-26-277521",
+      "periodicForm": "10-K",
+      "periodEnd": "2026-05-31",
+      "key": {
+        "fiscalPeriod": "FY2026Q4",
+        "REVENUE": {
+          "value": 19184000000,
+          "concept": "RevenueFromContractWithCustomerExcludingAssessedTax",
+          "accn": "0001193125-26-277521",
+          "derived": "fiscal year minus nine-month YTD"
+        },
+        "EPS_GAAP_DILUTED": null
+      },
+      "traps": [
+        "q4_from_annual"
+      ]
+    },
+    {
+      "id": "AVGO-FY2026Q3",
+      "set": "dev",
+      "ticker": "AVGO",
+      "cik": 1730168,
+      "fiscalPeriod": "FY2026Q3",
+      "fiscalYearEnd": "1101",
+      "accession": "0001730168-26-000076",
+      "acceptanceDateTime": "2026-09-02T20:26:04.000Z",
+      "exhibitUrl": "https://www.sec.gov/Archives/edgar/data/1730168/000173016826000076/avgo-08022026x8kxex99.htm",
+      "exhibitSha256": "6989f704b6af64c6675ffbf536bd1c8350e6c8ba64b02e1195903e7a77629be3",
+      "periodicAccession": "0001730168-26-000080",
+      "periodicForm": "10-Q",
+      "periodEnd": "2026-08-02",
+      "key": {
+        "fiscalPeriod": "FY2026Q3",
+        "REVENUE": {
+          "value": 29591000000,
+          "concept": "RevenueFromContractWithCustomerExcludingAssessedTax",
+          "accn": "0001730168-26-000080"
+        },
+        "EPS_GAAP_DILUTED": {
+          "value": 2.68,
+          "concept": "EarningsPerShareDiluted",
+          "accn": "0001730168-26-000080"
+        }
+      },
+      "traps": [
+        "gaap_vs_nongaap_eps",
+        "net_sales_label"
+      ]
+    },
+    {
+      "id": "AVGO-FY2026Q2",
+      "set": "dev",
+      "ticker": "AVGO",
+      "cik": 1730168,
+      "fiscalPeriod": "FY2026Q2",
+      "fiscalYearEnd": "1101",
+      "accession": "0001730168-26-000051",
+      "acceptanceDateTime": "2026-06-03T20:21:35.000Z",
+      "exhibitUrl": "https://www.sec.gov/Archives/edgar/data/1730168/000173016826000051/avgo-05032026x8kxex99.htm",
+      "exhibitSha256": "1f9fbac68f1ec0f830bf423659c2342e808f848cc29f614b04574dbf3503dbe8",
+      "periodicAccession": "0001730168-26-000054",
+      "periodicForm": "10-Q",
+      "periodEnd": "2026-05-03",
+      "key": {
+        "fiscalPeriod": "FY2026Q2",
+        "REVENUE": {
+          "value": 22187000000,
+          "concept": "RevenueFromContractWithCustomerExcludingAssessedTax",
+          "accn": "0001730168-26-000054"
+        },
+        "EPS_GAAP_DILUTED": {
+          "value": 1.91,
+          "concept": "EarningsPerShareDiluted",
+          "accn": "0001730168-26-000054"
+        }
+      },
+      "traps": [
+        "gaap_vs_nongaap_eps",
+        "net_sales_label"
+      ]
+    },
+    {
+      "id": "ADBE-FY2026Q3",
+      "set": "dev",
+      "ticker": "ADBE",
+      "cik": 796343,
+      "fiscalPeriod": "FY2026Q3",
+      "fiscalYearEnd": "1127",
+      "accession": "0000796343-26-000147",
+      "acceptanceDateTime": "2026-09-10T20:06:14.000Z",
+      "exhibitUrl": "https://www.sec.gov/Archives/edgar/data/796343/000079634326000147/adbeex991q326.htm",
+      "exhibitSha256": "afb2f7f2d19dca5cae8e1229377f50f383aff0273801d8f6d2e9a650f45370f7",
+      "periodicAccession": "0000796343-26-000156",
+      "periodicForm": "10-Q",
+      "periodEnd": "2026-08-28",
+      "key": {
+        "fiscalPeriod": "FY2026Q3",
+        "REVENUE": {
+          "value": 6760000000,
+          "concept": "Revenues",
+          "accn": "0000796343-26-000156"
+        },
+        "EPS_GAAP_DILUTED": {
+          "value": 4.62,
+          "concept": "EarningsPerShareDiluted",
+          "accn": "0000796343-26-000156"
+        }
+      },
+      "traps": [
+        "gaap_vs_nongaap_eps"
+      ]
+    },
+    {
+      "id": "ADBE-FY2026Q2",
+      "set": "dev",
+      "ticker": "ADBE",
+      "cik": 796343,
+      "fiscalPeriod": "FY2026Q2",
+      "fiscalYearEnd": "1127",
+      "accession": "0000796343-26-000109",
+      "acceptanceDateTime": "2026-06-11T20:08:53.000Z",
+      "exhibitUrl": "https://www.sec.gov/Archives/edgar/data/796343/000079634326000109/adbeex991q226.htm",
+      "exhibitSha256": "a063c8f564abfd6dfa986706c1187e68d965c1610f426f650c13d7b349e39355",
+      "periodicAccession": "0000796343-26-000112",
+      "periodicForm": "10-Q",
+      "periodEnd": "2026-05-29",
+      "key": {
+        "fiscalPeriod": "FY2026Q2",
+        "REVENUE": {
+          "value": 6618000000,
+          "concept": "Revenues",
+          "accn": "0000796343-26-000112"
+        },
+        "EPS_GAAP_DILUTED": {
+          "value": 4.25,
+          "concept": "EarningsPerShareDiluted",
+          "accn": "0000796343-26-000112"
+        }
+      },
+      "traps": []
+    },
+    {
+      "id": "CRM-FY2027Q2",
+      "set": "dev",
+      "ticker": "CRM",
+      "cik": 1108524,
+      "fiscalPeriod": "FY2027Q2",
+      "fiscalYearEnd": "0131",
+      "accession": "0001108524-26-000187",
+      "acceptanceDateTime": "2026-08-26T20:03:53.000Z",
+      "exhibitUrl": "https://www.sec.gov/Archives/edgar/data/1108524/000110852426000187/crm-q2fy27xexhibit991.htm",
+      "exhibitSha256": "9c3745e88fc81fa07989ee3ae35cfafdc60bfc205dee0c698bb6cb526412b155",
+      "periodicAccession": "0001108524-26-000190",
+      "periodicForm": "10-Q",
+      "periodEnd": "2026-07-31",
+      "key": {
+        "fiscalPeriod": "FY2027Q2",
+        "REVENUE": {
+          "value": 11345000000,
+          "concept": "RevenueFromContractWithCustomerExcludingAssessedTax",
+          "accn": "0001108524-26-000190"
+        },
+        "EPS_GAAP_DILUTED": {
+          "value": 4.29,
+          "concept": "EarningsPerShareDiluted",
+          "accn": "0001108524-26-000190"
+        }
+      },
+      "traps": [
+        "gaap_vs_nongaap_eps"
+      ]
+    },
+    {
+      "id": "CRM-FY2027Q1",
+      "set": "dev",
+      "ticker": "CRM",
+      "cik": 1108524,
+      "fiscalPeriod": "FY2027Q1",
+      "fiscalYearEnd": "0131",
+      "accession": "0001108524-26-000125",
+      "acceptanceDateTime": "2026-05-27T20:18:26.000Z",
+      "exhibitUrl": "https://www.sec.gov/Archives/edgar/data/1108524/000110852426000125/crm-q1fy27xexhibit991.htm",
+      "exhibitSha256": "556e7915e66dc8a2cdba0cbb971e7a58ba1edb4d0521847f5e888b4e22bb50b7",
+      "periodicAccession": "0001108524-26-000127",
+      "periodicForm": "10-Q",
+      "periodEnd": "2026-04-30",
+      "key": {
+        "fiscalPeriod": "FY2027Q1",
+        "REVENUE": {
+          "value": 11133000000,
+          "concept": "RevenueFromContractWithCustomerExcludingAssessedTax",
+          "accn": "0001108524-26-000127"
+        },
+        "EPS_GAAP_DILUTED": {
+          "value": 2.42,
+          "concept": "EarningsPerShareDiluted",
+          "accn": "0001108524-26-000127"
+        }
+      },
+      "traps": []
+    },
+    {
+      "id": "PANW-FY2027Q1",
+      "set": "dev",
+      "ticker": "PANW",
+      "cik": 1327567,
+      "fiscalPeriod": "FY2027Q1",
+      "fiscalYearEnd": "0731",
+      "accession": "0001327567-26-000030",
+      "acceptanceDateTime": "2026-11-18T21:37:04.000Z",
+      "exhibitUrl": "https://www.sec.gov/Archives/edgar/data/1327567/000132756726000030/ex991q127earningsrelease.htm",
+      "exhibitSha256": "2847009e6c4628514ffad6bd7e2857f2e7eae08ab6fa2f1ebae8edce61f00a56",
+      "periodicAccession": "0001327567-26-000033",
+      "periodicForm": "10-Q",
+      "periodEnd": "2026-10-31",
+      "key": {
+        "fiscalPeriod": "FY2027Q1",
+        "REVENUE": {
+          "value": 3445000000,
+          "concept": "RevenueFromContractWithCustomerExcludingAssessedTax",
+          "accn": "0001327567-26-000033"
+        },
+        "EPS_GAAP_DILUTED": {
+          "value": 0.57,
+          "concept": "EarningsPerShareDiluted",
+          "accn": "0001327567-26-000033"
+        }
+      },
+      "traps": [
+        "gaap_vs_nongaap_eps"
+      ]
+    },
+    {
+      "id": "PANW-FY2026Q4",
+      "set": "dev",
+      "ticker": "PANW",
+      "cik": 1327567,
+      "fiscalPeriod": "FY2026Q4",
+      "fiscalYearEnd": "0731",
+      "accession": "0001327567-26-000019",
+      "acceptanceDateTime": "2026-09-01T20:32:15.000Z",
+      "exhibitUrl": "https://www.sec.gov/Archives/edgar/data/1327567/000132756726000019/ex991q426earningsrelease.htm",
+      "exhibitSha256": "0eb41cef4fd6f047578f025b68c22e7669eb49bee959806cfdef4bad36affeab",
+      "periodicAccession": "0001327567-26-000023",
+      "periodicForm": "10-K",
+      "periodEnd": "2026-07-31",
+      "key": {
+        "fiscalPeriod": "FY2026Q4",
+        "REVENUE": {
+          "value": 3410000000,
+          "concept": "RevenueFromContractWithCustomerExcludingAssessedTax",
+          "accn": "0001327567-26-000023",
+          "derived": "fiscal year minus nine-month YTD"
+        },
+        "EPS_GAAP_DILUTED": null
+      },
+      "traps": [
+        "q4_from_annual"
+      ]
+    },
+    {
+      "id": "WMT-FY2027Q3",
+      "set": "dev",
+      "ticker": "WMT",
+      "cik": 104169,
+      "fiscalPeriod": "FY2027Q3",
+      "fiscalYearEnd": "0131",
+      "accession": "0000104169-26-000168",
+      "acceptanceDateTime": "2026-11-19T11:58:52.000Z",
+      "exhibitUrl": "https://www.sec.gov/Archives/edgar/data/104169/000010416926000168/earningsreleasefy27q3.htm",
+      "exhibitSha256": "ed98d31f2ea4e9887c789a198c0701cc0205480fc378193d21f9d433e4838869",
+      "periodicAccession": "0000104169-26-000174",
+      "periodicForm": "10-Q",
+      "periodEnd": "2026-10-31",
+      "key": {
+        "fiscalPeriod": "FY2027Q3",
+        "REVENUE": {
+          "value": 188835000000,
+          "concept": "Revenues",
+          "accn": "0000104169-26-000174",
+          "alternatives": [
+            {
+              "concept": "Revenues",
+              "value": 188835000000
+            },
+            {
+              "concept": "RevenueFromContractWithCustomerExcludingAssessedTax",
+              "value": 186757000000
+            }
+          ]
+        },
+        "EPS_GAAP_DILUTED": {
+          "value": 0.62,
+          "concept": "EarningsPerShareDiluted",
+          "accn": "0000104169-26-000174"
+        }
+      },
+      "traps": [
+        "net_sales_label"
+      ]
+    },
+    {
+      "id": "WMT-FY2027Q2",
+      "set": "dev",
+      "ticker": "WMT",
+      "cik": 104169,
+      "fiscalPeriod": "FY2027Q2",
+      "fiscalYearEnd": "0131",
+      "accession": "0000104169-26-000145",
+      "acceptanceDateTime": "2026-08-20T10:59:01.000Z",
+      "exhibitUrl": "https://www.sec.gov/Archives/edgar/data/104169/000010416926000145/earningsreleasefy27q2.htm",
+      "exhibitSha256": "b2e3cb5fa82e7c1be4018b4d5a2f0871eb47493bd242a9777e03f9a90f9ff599",
+      "periodicAccession": "0000104169-26-000154",
+      "periodicForm": "10-Q",
+      "periodEnd": "2026-07-31",
+      "key": {
+        "fiscalPeriod": "FY2027Q2",
+        "REVENUE": {
+          "value": 187937000000,
+          "concept": "Revenues",
+          "accn": "0000104169-26-000154",
+          "alternatives": [
+            {
+              "concept": "Revenues",
+              "value": 187937000000
+            },
+            {
+              "concept": "RevenueFromContractWithCustomerExcludingAssessedTax",
+              "value": 186100000000
+            }
+          ]
+        },
+        "EPS_GAAP_DILUTED": {
+          "value": 0.8,
+          "concept": "EarningsPerShareDiluted",
+          "accn": "0000104169-26-000154"
+        }
+      },
+      "traps": [
+        "net_sales_label"
+      ]
+    },
+    {
+      "id": "HD-FY2026Q3",
+      "set": "dev",
+      "ticker": "HD",
+      "cik": 354950,
+      "fiscalPeriod": "FY2026Q3",
+      "fiscalYearEnd": "0131",
+      "accession": "0000354950-26-000184",
+      "acceptanceDateTime": "2026-11-17T11:18:03.000Z",
+      "exhibitUrl": "https://www.sec.gov/Archives/edgar/data/354950/000035495026000184/hd_exhibit991x11012026.htm",
+      "exhibitSha256": "9f5b77e328b8f3838b6f45f2f3132141cedb621a70614ecba2971df789889281",
+      "periodicAccession": "0001628280-26-075287",
+      "periodicForm": "10-Q",
+      "periodEnd": "2026-11-01",
+      "key": {
+        "fiscalPeriod": "FY2026Q3",
+        "REVENUE": {
+          "value": 43398000000,
+          "concept": "RevenueFromContractWithCustomerExcludingAssessedTax",
+          "accn": "0001628280-26-075287"
+        },
+        "EPS_GAAP_DILUTED": {
+          "value": 3.72,
+          "concept": "EarningsPerShareDiluted",
+          "accn": "0001628280-26-075287"
+        }
+      },
+      "traps": [
+        "net_sales_label"
+      ]
+    },
+    {
+      "id": "HD-FY2026Q2",
+      "set": "dev",
+      "ticker": "HD",
+      "cik": 354950,
+      "fiscalPeriod": "FY2026Q2",
+      "fiscalYearEnd": "0131",
+      "accession": "0000354950-26-000145",
+      "acceptanceDateTime": "2026-08-18T10:10:33.000Z",
+      "exhibitUrl": "https://www.sec.gov/Archives/edgar/data/354950/000035495026000145/hd_exhibit991x08022026.htm",
+      "exhibitSha256": "1a40298cd1174f9cecb18abe3931b02fd7073f69b4d2a2c0bb17d12a3e6f45f9",
+      "periodicAccession": "0001628280-26-058715",
+      "periodicForm": "10-Q",
+      "periodEnd": "2026-08-02",
+      "key": {
+        "fiscalPeriod": "FY2026Q2",
+        "REVENUE": {
+          "value": 47861000000,
+          "concept": "RevenueFromContractWithCustomerExcludingAssessedTax",
+          "accn": "0001628280-26-058715"
+        },
+        "EPS_GAAP_DILUTED": {
+          "value": 4.79,
+          "concept": "EarningsPerShareDiluted",
+          "accn": "0001628280-26-058715"
+        }
+      },
+      "traps": [
+        "net_sales_label"
+      ]
+    },
+    {
+      "id": "LULU-FY2026Q2",
+      "set": "dev",
+      "ticker": "LULU",
+      "cik": 1397187,
+      "fiscalPeriod": "FY2026Q2",
+      "fiscalYearEnd": "0131",
+      "accession": "0001397187-26-000126",
+      "acceptanceDateTime": "2026-09-03T20:07:59.000Z",
+      "exhibitUrl": "https://www.sec.gov/Archives/edgar/data/1397187/000139718726000126/lulu-20260802xex991.htm",
+      "exhibitSha256": "e8811fb1c3f6b498128ecf0536f67e7eaa4cf87fd8297c70137924640ee63941",
+      "periodicAccession": "0001397187-26-000127",
+      "periodicForm": "10-Q",
+      "periodEnd": "2026-08-02",
+      "key": {
+        "fiscalPeriod": "FY2026Q2",
+        "REVENUE": {
+          "value": 2415631000,
+          "concept": "RevenueFromContractWithCustomerExcludingAssessedTax",
+          "accn": "0001397187-26-000127"
+        },
+        "EPS_GAAP_DILUTED": {
+          "value": 2.92,
+          "concept": "EarningsPerShareDiluted",
+          "accn": "0001397187-26-000127"
+        }
+      },
+      "traps": [
+        "net_sales_label",
+        "thousands"
+      ]
+    },
+    {
+      "id": "LULU-FY2026Q1",
+      "set": "dev",
+      "ticker": "LULU",
+      "cik": 1397187,
+      "fiscalPeriod": "FY2026Q1",
+      "fiscalYearEnd": "0131",
+      "accession": "0001397187-26-000077",
+      "acceptanceDateTime": "2026-06-04T20:09:31.000Z",
+      "exhibitUrl": "https://www.sec.gov/Archives/edgar/data/1397187/000139718726000077/lulu-20260503xex991.htm",
+      "exhibitSha256": "8eb9ab1e7705f9c4bef8f32242d9f4ebfe08e26a96cbdf29fe695e3a74f73ed7",
+      "periodicAccession": "0001397187-26-000078",
+      "periodicForm": "10-Q",
+      "periodEnd": "2026-05-03",
+      "key": {
+        "fiscalPeriod": "FY2026Q1",
+        "REVENUE": {
+          "value": 2471603000,
+          "concept": "RevenueFromContractWithCustomerExcludingAssessedTax",
+          "accn": "0001397187-26-000078"
+        },
+        "EPS_GAAP_DILUTED": {
+          "value": 1.69,
+          "concept": "EarningsPerShareDiluted",
+          "accn": "0001397187-26-000078"
+        }
+      },
+      "traps": [
+        "net_sales_label",
+        "thousands"
+      ]
+    },
+    {
+      "id": "NKE-FY2027Q1",
+      "set": "dev",
+      "ticker": "NKE",
+      "cik": 320187,
+      "fiscalPeriod": "FY2027Q1",
+      "fiscalYearEnd": "0531",
+      "accession": "0000320187-26-000184",
+      "acceptanceDateTime": "2026-10-01T20:15:15.000Z",
+      "exhibitUrl": "https://www.sec.gov/Archives/edgar/data/320187/000032018726000184/q1fy27exhibit991er.htm",
+      "exhibitSha256": "c7b471a683429394856e4dc69f727077642bd2e77af7ce415f6facfd05779a7f",
+      "periodicAccession": "0000320187-26-000193",
+      "periodicForm": "10-Q",
+      "periodEnd": "2026-08-31",
+      "key": {
+        "fiscalPeriod": "FY2027Q1",
+        "REVENUE": {
+          "value": 11213000000,
+          "concept": "RevenueFromContractWithCustomerExcludingAssessedTax",
+          "accn": "0000320187-26-000193"
+        },
+        "EPS_GAAP_DILUTED": {
+          "value": 0.48,
+          "concept": "EarningsPerShareDiluted",
+          "accn": "0000320187-26-000193"
+        }
+      },
+      "traps": []
+    },
+    {
+      "id": "NKE-FY2026Q4",
+      "set": "dev",
+      "ticker": "NKE",
+      "cik": 320187,
+      "fiscalPeriod": "FY2026Q4",
+      "fiscalYearEnd": "0531",
+      "accession": "0000320187-26-000076",
+      "acceptanceDateTime": "2026-06-30T20:15:28.000Z",
+      "exhibitUrl": "https://www.sec.gov/Archives/edgar/data/320187/000032018726000076/q4fy26exhibit991er.htm",
+      "exhibitSha256": "73fd6bf4b45730204c0dc981bb7bc774eea575bc0eb1920aae0ffbee7f785716",
+      "periodicAccession": "0000320187-26-000088",
+      "periodicForm": "10-K",
+      "periodEnd": "2026-05-31",
+      "key": {
+        "fiscalPeriod": "FY2026Q4",
+        "REVENUE": {
+          "value": 10972000000,
+          "concept": "RevenueFromContractWithCustomerExcludingAssessedTax",
+          "accn": "0000320187-26-000088",
+          "derived": "fiscal year minus nine-month YTD"
+        },
+        "EPS_GAAP_DILUTED": null
+      },
+      "traps": [
+        "q4_from_annual"
+      ]
+    },
+    {
+      "id": "JPM-FY2026Q3",
+      "set": "dev",
+      "ticker": "JPM",
+      "cik": 19617,
+      "fiscalPeriod": "FY2026Q3",
+      "fiscalYearEnd": "1231",
+      "accession": "0001628280-26-065582",
+      "acceptanceDateTime": "2026-10-13T10:30:38.000Z",
+      "exhibitUrl": "https://www.sec.gov/Archives/edgar/data/19617/000162828026065582/a3q26erfexhibit991narrative.htm",
+      "exhibitSha256": "7a7c1305652c729766f9aacb1c1d9c8cd7283fa0e7569eb145760ead260a5172",
+      "periodicAccession": "0001628280-26-069523",
+      "periodicForm": "10-Q",
+      "periodEnd": "2026-09-30",
+      "key": {
+        "fiscalPeriod": "FY2026Q3",
+        "REVENUE": {
+          "value": 50172000000,
+          "concept": "RevenuesNetOfInterestExpense",
+          "accn": "0001628280-26-069523"
+        },
+        "EPS_GAAP_DILUTED": {
+          "value": 5.57,
+          "concept": "EarningsPerShareDiluted",
+          "accn": "0001628280-26-069523"
+        }
+      },
+      "traps": [
+        "net_sales_label"
+      ]
+    },
+    {
+      "id": "JPM-FY2026Q2",
+      "set": "dev",
+      "ticker": "JPM",
+      "cik": 19617,
+      "fiscalPeriod": "FY2026Q2",
+      "fiscalYearEnd": "1231",
+      "accession": "0001628280-26-048078",
+      "acceptanceDateTime": "2026-07-14T10:30:38.000Z",
+      "exhibitUrl": "https://www.sec.gov/Archives/edgar/data/19617/000162828026048078/a2q26erfexhibit991narrative.htm",
+      "exhibitSha256": "298eaca70570822b6a72efc819edb33cd7a8e2b88985f51016b971991eb1c2ad",
+      "periodicAccession": "0001628280-26-054343",
+      "periodicForm": "10-Q",
+      "periodEnd": "2026-06-30",
+      "key": {
+        "fiscalPeriod": "FY2026Q2",
+        "REVENUE": {
+          "value": 57347000000,
+          "concept": "RevenuesNetOfInterestExpense",
+          "accn": "0001628280-26-054343"
+        },
+        "EPS_GAAP_DILUTED": {
+          "value": 7.7,
+          "concept": "EarningsPerShareDiluted",
+          "accn": "0001628280-26-054343"
+        }
+      },
+      "traps": [
+        "net_sales_label"
+      ]
+    },
+    {
+      "id": "GS-FY2026Q3",
+      "set": "dev",
+      "ticker": "GS",
+      "cik": 886982,
+      "fiscalPeriod": "FY2026Q3",
+      "fiscalYearEnd": "1231",
+      "accession": "0000886982-26-000529",
+      "acceptanceDateTime": "2026-10-13T11:32:56.000Z",
+      "exhibitUrl": "https://www.sec.gov/Archives/edgar/data/886982/000088698226000529/a3q26gsearningsresults.htm",
+      "exhibitSha256": "8d7172309c85b78d05516181124c7e28f4660fbd6f0a3de6d03afe67c8dca83c",
+      "periodicAccession": "0000886982-26-000532",
+      "periodicForm": "10-Q",
+      "periodEnd": "2026-09-30",
+      "key": {
+        "fiscalPeriod": "FY2026Q3",
+        "REVENUE": {
+          "value": 18679000000,
+          "concept": "RevenuesNetOfInterestExpense",
+          "accn": "0000886982-26-000532"
+        },
+        "EPS_GAAP_DILUTED": {
+          "value": 17.01,
+          "concept": "EarningsPerShareDiluted",
+          "accn": "0000886982-26-000532"
+        }
+      },
+      "traps": [
+        "net_sales_label"
+      ]
+    },
+    {
+      "id": "GS-FY2026Q2",
+      "set": "dev",
+      "ticker": "GS",
+      "cik": 886982,
+      "fiscalPeriod": "FY2026Q2",
+      "fiscalYearEnd": "1231",
+      "accession": "0000886982-26-000294",
+      "acceptanceDateTime": "2026-07-14T11:30:40.000Z",
+      "exhibitUrl": "https://www.sec.gov/Archives/edgar/data/886982/000088698226000294/a2q26gsearningsresults.htm",
+      "exhibitSha256": "0eeb2de8b5ed471b8d36c28355eeed15d23a9f79fb20993ba3e11cbc0f0f9623",
+      "periodicAccession": "0000886982-26-000297",
+      "periodicForm": "10-Q",
+      "periodEnd": "2026-06-30",
+      "key": {
+        "fiscalPeriod": "FY2026Q2",
+        "REVENUE": {
+          "value": 20338000000,
+          "concept": "RevenuesNetOfInterestExpense",
+          "accn": "0000886982-26-000297"
+        },
+        "EPS_GAAP_DILUTED": {
+          "value": 20.98,
+          "concept": "EarningsPerShareDiluted",
+          "accn": "0000886982-26-000297"
+        }
+      },
+      "traps": [
+        "net_sales_label"
+      ]
+    },
+    {
+      "id": "DUOL-FY2026Q3",
+      "set": "dev",
+      "ticker": "DUOL",
+      "cik": 1562088,
+      "fiscalPeriod": "FY2026Q3",
+      "fiscalYearEnd": "1231",
+      "accession": "0001628280-26-069474",
+      "acceptanceDateTime": "2026-11-03T21:06:09.000Z",
+      "exhibitUrl": "https://www.sec.gov/Archives/edgar/data/1562088/000162828026069474/q3fy26duolingo9-30x26share.htm",
+      "exhibitSha256": "887be42057f4664f23689fbd77c31af7a694c969580247f57749db5f00babe63",
+      "periodicAccession": "0001628280-26-069692",
+      "periodicForm": "10-Q",
+      "periodEnd": "2026-09-30",
+      "key": {
+        "fiscalPeriod": "FY2026Q3",
+        "REVENUE": {
+          "value": 309007000,
+          "concept": "RevenueFromContractWithCustomerExcludingAssessedTax",
+          "accn": "0001628280-26-069692"
+        },
+        "EPS_GAAP_DILUTED": {
+          "value": 0.54,
+          "concept": "EarningsPerShareDiluted",
+          "accn": "0001628280-26-069692"
+        }
+      },
+      "traps": [
+        "thousands",
+        "statements_in_ex99_2"
+      ]
+    },
+    {
+      "id": "DUOL-FY2026Q2",
+      "set": "dev",
+      "ticker": "DUOL",
+      "cik": 1562088,
+      "fiscalPeriod": "FY2026Q2",
+      "fiscalYearEnd": "1231",
+      "accession": "0001628280-26-053299",
+      "acceptanceDateTime": "2026-08-05T20:04:09.000Z",
+      "exhibitUrl": "https://www.sec.gov/Archives/edgar/data/1562088/000162828026053299/q2fy26duolingo6-30x26share.htm",
+      "exhibitSha256": "519893fb81f520ec816a4b680ff130f2003f8c263bb39964e6fe5c1dbd05cb3f",
+      "periodicAccession": "0001628280-26-053603",
+      "periodicForm": "10-Q",
+      "periodEnd": "2026-06-30",
+      "key": {
+        "fiscalPeriod": "FY2026Q2",
+        "REVENUE": {
+          "value": 298454000,
+          "concept": "RevenueFromContractWithCustomerExcludingAssessedTax",
+          "accn": "0001628280-26-053603"
+        },
+        "EPS_GAAP_DILUTED": {
+          "value": 0.66,
+          "concept": "EarningsPerShareDiluted",
+          "accn": "0001628280-26-053603"
+        }
+      },
+      "traps": [
+        "thousands",
+        "statements_in_ex99_2"
+      ]
+    },
+    {
+      "id": "CAVA-FY2026Q3",
+      "set": "dev",
+      "ticker": "CAVA",
+      "cik": 1639438,
+      "fiscalPeriod": "FY2026Q3",
+      "fiscalYearEnd": "1227",
+      "accession": "0001628280-26-070159",
+      "acceptanceDateTime": "2026-11-04T21:13:56.000Z",
+      "exhibitUrl": "https://www.sec.gov/Archives/edgar/data/1639438/000162828026070159/earningsrelease2026q3.htm",
+      "exhibitSha256": "9e81872ede56024f23708d5702d49befb2a33896786e7dd307633677c623b1a1",
+      "periodicAccession": "0001628280-26-070344",
+      "periodicForm": "10-Q",
+      "periodEnd": "2026-10-04",
+      "key": {
+        "fiscalPeriod": "FY2026Q3",
+        "REVENUE": {
+          "value": 356436000,
+          "concept": "RevenueFromContractWithCustomerExcludingAssessedTax",
+          "accn": "0001628280-26-070344"
+        },
+        "EPS_GAAP_DILUTED": {
+          "value": 0.11,
+          "concept": "EarningsPerShareDiluted",
+          "accn": "0001628280-26-070344"
+        }
+      },
+      "traps": [
+        "thousands"
+      ]
+    },
+    {
+      "id": "CAVA-FY2026Q2",
+      "set": "dev",
+      "ticker": "CAVA",
+      "cik": 1639438,
+      "fiscalPeriod": "FY2026Q2",
+      "fiscalYearEnd": "1227",
+      "accession": "0001628280-26-055709",
+      "acceptanceDateTime": "2026-08-11T20:15:07.000Z",
+      "exhibitUrl": "https://www.sec.gov/Archives/edgar/data/1639438/000162828026055709/earningsrelease2026q2.htm",
+      "exhibitSha256": "6584cc8eff8d23173ed8b0168a4a57b6e3eed36f27490032b2cc6302c84414e9",
+      "periodicAccession": "0001628280-26-055864",
+      "periodicForm": "10-Q",
+      "periodEnd": "2026-07-12",
+      "key": {
+        "fiscalPeriod": "FY2026Q2",
+        "REVENUE": {
+          "value": 368436000,
+          "concept": "RevenueFromContractWithCustomerExcludingAssessedTax",
+          "accn": "0001628280-26-055864"
+        },
+        "EPS_GAAP_DILUTED": {
+          "value": 0.19,
+          "concept": "EarningsPerShareDiluted",
+          "accn": "0001628280-26-055864"
+        }
+      },
+      "traps": [
+        "thousands"
+      ]
+    },
+    {
+      "id": "YETI-FY2026Q3",
+      "set": "dev",
+      "ticker": "YETI",
+      "cik": 1670592,
+      "fiscalPeriod": "FY2026Q3",
+      "fiscalYearEnd": "0102",
+      "accession": "0001670592-26-000043",
+      "acceptanceDateTime": "2026-11-12T11:12:23.000Z",
+      "exhibitUrl": "https://www.sec.gov/Archives/edgar/data/1670592/000167059226000043/yeti-20261112xex991pressre.htm",
+      "exhibitSha256": "6115b118df4f97c0735bb6fb8f409b7c3884f5b4d5bb03aee12ddb98f2f7b479",
+      "periodicAccession": "0001670592-26-000044",
+      "periodicForm": "10-Q",
+      "periodEnd": "2026-10-03",
+      "key": {
+        "fiscalPeriod": "FY2026Q3",
+        "REVENUE": {
+          "value": 509417000,
+          "concept": "RevenueFromContractWithCustomerExcludingAssessedTax",
+          "accn": "0001670592-26-000044"
+        },
+        "EPS_GAAP_DILUTED": {
+          "value": 0.6,
+          "concept": "EarningsPerShareDiluted",
+          "accn": "0001670592-26-000044"
+        }
+      },
+      "traps": [
+        "net_sales_label",
+        "thousands"
+      ]
+    },
+    {
+      "id": "YETI-FY2026Q2",
+      "set": "dev",
+      "ticker": "YETI",
+      "cik": 1670592,
+      "fiscalPeriod": "FY2026Q2",
+      "fiscalYearEnd": "0102",
+      "accession": "0001670592-26-000039",
+      "acceptanceDateTime": "2026-08-13T10:04:03.000Z",
+      "exhibitUrl": "https://www.sec.gov/Archives/edgar/data/1670592/000167059226000039/yeti-20260813xex991pressre.htm",
+      "exhibitSha256": "81c656d36eed508473d6272bd1ae5f3c451d8b5155ba2c7dba286421f512eb6a",
+      "periodicAccession": "0001670592-26-000040",
+      "periodicForm": "10-Q",
+      "periodEnd": "2026-07-04",
+      "key": {
+        "fiscalPeriod": "FY2026Q2",
+        "REVENUE": {
+          "value": 483868000,
+          "concept": "RevenueFromContractWithCustomerExcludingAssessedTax",
+          "accn": "0001670592-26-000040"
+        },
+        "EPS_GAAP_DILUTED": {
+          "value": 0.94,
+          "concept": "EarningsPerShareDiluted",
+          "accn": "0001670592-26-000040"
+        }
+      },
+      "traps": [
+        "gaap_vs_nongaap_eps",
+        "net_sales_label",
+        "thousands"
+      ]
+    },
+    {
+      "id": "UNH-FY2026Q3",
+      "set": "dev",
+      "ticker": "UNH",
+      "cik": 731766,
+      "fiscalPeriod": "FY2026Q3",
+      "fiscalYearEnd": "1231",
+      "accession": "0000731766-26-000255",
+      "acceptanceDateTime": "2026-10-13T10:14:45.000Z",
+      "exhibitUrl": "https://www.sec.gov/Archives/edgar/data/731766/000073176626000255/earningsrelease3q26unh.htm",
+      "exhibitSha256": "d74550d5e424929439a96b668f6f3b8965e06f5ca4e5762d2800858c996c62cf",
+      "periodicAccession": "0000731766-26-000266",
+      "periodicForm": "10-Q",
+      "periodEnd": "2026-09-30",
+      "key": {
+        "fiscalPeriod": "FY2026Q3",
+        "REVENUE": {
+          "value": 112694000000,
+          "concept": "Revenues",
+          "accn": "0000731766-26-000266"
+        },
+        "EPS_GAAP_DILUTED": {
+          "value": 4.56,
+          "concept": "EarningsPerShareDiluted",
+          "accn": "0000731766-26-000266"
+        }
+      },
+      "traps": [
+        "recast_column",
+        "flat_text_statements"
+      ]
+    },
+    {
+      "id": "UNH-FY2026Q2",
+      "set": "dev",
+      "ticker": "UNH",
+      "cik": 731766,
+      "fiscalPeriod": "FY2026Q2",
+      "fiscalYearEnd": "1231",
+      "accession": "0000731766-26-000191",
+      "acceptanceDateTime": "2026-07-16T10:00:59.000Z",
+      "exhibitUrl": "https://www.sec.gov/Archives/edgar/data/731766/000073176626000191/earningsrelease2q26_7152.htm",
+      "exhibitSha256": "ce0aea081fd08644a896e3a93f798e788d7bdb7700eed1e3206c743766a5e7df",
+      "periodicAccession": "0000731766-26-000197",
+      "periodicForm": "10-Q",
+      "periodEnd": "2026-06-30",
+      "key": {
+        "fiscalPeriod": "FY2026Q2",
+        "REVENUE": {
+          "value": 112032000000,
+          "concept": "Revenues",
+          "accn": "0000731766-26-000197"
+        },
+        "EPS_GAAP_DILUTED": {
+          "value": 6.04,
+          "concept": "EarningsPerShareDiluted",
+          "accn": "0000731766-26-000197"
+        }
+      },
+      "traps": [
+        "recast_column",
+        "flat_text_statements"
+      ]
+    },
+    {
+      "id": "SEZL-FY2026Q3",
+      "set": "dev",
+      "ticker": "SEZL",
+      "cik": 1662991,
+      "fiscalPeriod": "FY2026Q3",
+      "fiscalYearEnd": "1231",
+      "accession": "0001662991-26-000169",
+      "acceptanceDateTime": "2026-11-04T21:04:19.000Z",
+      "exhibitUrl": "https://www.sec.gov/Archives/edgar/data/1662991/000166299126000169/sezl-20261104ex9901.htm",
+      "exhibitSha256": "0812f5249d30ac502cd3890a785f7ce0c470fb4e0579a5322b1f4a57f310419b",
+      "periodicAccession": "0001662991-26-000171",
+      "periodicForm": "10-Q",
+      "periodEnd": "2026-09-30",
+      "key": {
+        "fiscalPeriod": "FY2026Q3",
+        "REVENUE": {
+          "value": 166503000,
+          "concept": "Revenues",
+          "accn": "0001662991-26-000171",
+          "alternatives": [
+            {
+              "concept": "Revenues",
+              "value": 166503000
+            },
+            {
+              "concept": "RevenueFromContractWithCustomerExcludingAssessedTax",
+              "value": 92971000
+            }
+          ]
+        },
+        "EPS_GAAP_DILUTED": {
+          "value": 1.38,
+          "concept": "EarningsPerShareDiluted",
+          "accn": "0001662991-26-000171"
+        }
+      },
+      "traps": [
+        "thousands",
+        "recast_column"
+      ]
+    },
+    {
+      "id": "SEZL-FY2026Q2",
+      "set": "dev",
+      "ticker": "SEZL",
+      "cik": 1662991,
+      "fiscalPeriod": "FY2026Q2",
+      "fiscalYearEnd": "1231",
+      "accession": "0001662991-26-000124",
+      "acceptanceDateTime": "2026-08-06T20:04:08.000Z",
+      "exhibitUrl": "https://www.sec.gov/Archives/edgar/data/1662991/000166299126000124/sezl-20260806ex9901.htm",
+      "exhibitSha256": "39d2ab3a305d0a6adbe9b04809c647f793ce30ec527fd3708126f13fad4bfff0",
+      "periodicAccession": "0001662991-26-000126",
+      "periodicForm": "10-Q",
+      "periodEnd": "2026-06-30",
+      "key": {
+        "fiscalPeriod": "FY2026Q2",
+        "REVENUE": {
+          "value": 149683000,
+          "concept": "Revenues",
+          "accn": "0001662991-26-000126",
+          "alternatives": [
+            {
+              "concept": "Revenues",
+              "value": 149683000
+            },
+            {
+              "concept": "RevenueFromContractWithCustomerExcludingAssessedTax",
+              "value": 84721000
+            }
+          ]
+        },
+        "EPS_GAAP_DILUTED": {
+          "value": 1.17,
+          "concept": "EarningsPerShareDiluted",
+          "accn": "0001662991-26-000126"
+        }
+      },
+      "traps": [
+        "thousands",
+        "recast_column"
+      ]
+    },
+    {
+      "id": "DIS-FY2026Q4",
+      "set": "dev",
+      "ticker": "DIS",
+      "cik": 1744489,
+      "fiscalPeriod": "FY2026Q4",
+      "fiscalYearEnd": "1003",
+      "accession": "0001744489-26-000065",
+      "acceptanceDateTime": "2026-11-17T11:30:22.000Z",
+      "exhibitUrl": "https://www.sec.gov/Archives/edgar/data/1744489/000174448926000065/fy2026_q4xerxex991.htm",
+      "exhibitSha256": "bd306e15abf41381160fa4df9b01c7638fe363a6c285889480801ba021d1ebdf",
+      "periodicAccession": "0001744489-26-000066",
+      "periodicForm": "10-K",
+      "periodEnd": "2026-10-03",
+      "key": {
+        "fiscalPeriod": "FY2026Q4",
+        "REVENUE": {
+          "value": 25947000000,
+          "concept": "Revenues",
+          "accn": "0001744489-26-000066",
+          "derived": "fiscal year minus nine-month YTD"
+        },
+        "EPS_GAAP_DILUTED": null
+      },
+      "traps": [
+        "q4_from_annual"
+      ]
+    },
+    {
+      "id": "DIS-FY2026Q3",
+      "set": "dev",
+      "ticker": "DIS",
+      "cik": 1744489,
+      "fiscalPeriod": "FY2026Q3",
+      "fiscalYearEnd": "1003",
+      "accession": "0001744489-26-000056",
+      "acceptanceDateTime": "2026-08-05T10:30:54.000Z",
+      "exhibitUrl": "https://www.sec.gov/Archives/edgar/data/1744489/000174448926000056/fy2026_q3xerxex991.htm",
+      "exhibitSha256": "839065c05fb75a5d600b9d5821de1887ac2173f101178d541e704bab3b4215b4",
+      "periodicAccession": "0001744489-26-000057",
+      "periodicForm": "10-Q",
+      "periodEnd": "2026-06-27",
+      "key": {
+        "fiscalPeriod": "FY2026Q3",
+        "REVENUE": {
+          "value": 25248000000,
+          "concept": "Revenues",
+          "accn": "0001744489-26-000057"
+        },
+        "EPS_GAAP_DILUTED": {
+          "value": 1.51,
+          "concept": "EarningsPerShareDiluted",
+          "accn": "0001744489-26-000057"
+        }
+      },
+      "traps": [
+        "gaap_vs_nongaap_eps"
+      ]
+    },
+    {
+      "id": "KO-FY2026Q3",
+      "set": "holdout",
+      "ticker": "KO",
+      "cik": 21344,
+      "fiscalPeriod": "FY2026Q3",
+      "fiscalYearEnd": "1231",
+      "accession": "0001628280-26-067403",
+      "acceptanceDateTime": "2026-10-27T10:58:13.000Z",
+      "exhibitUrl": "https://www.sec.gov/Archives/edgar/data/21344/000162828026067403/a2026q3earningsreleaseex-9.htm",
+      "exhibitSha256": "20e0511214d512ecebedd7190e04900117aeaca2899bbb0c9dc735dca42fdfb8",
+      "periodicAccession": "0001628280-26-067844",
+      "periodicForm": "10-Q",
+      "periodEnd": "2026-10-02",
+      "key": {
+        "fiscalPeriod": "FY2026Q3",
+        "REVENUE": {
+          "value": 13380000000,
+          "concept": "Revenues",
+          "accn": "0001628280-26-067844"
+        },
+        "EPS_GAAP_DILUTED": {
+          "value": 0.93,
+          "concept": "EarningsPerShareDiluted",
+          "accn": "0001628280-26-067844"
+        }
+      },
+      "traps": []
+    },
+    {
+      "id": "KO-FY2026Q2",
+      "set": "holdout",
+      "ticker": "KO",
+      "cik": 21344,
+      "fiscalPeriod": "FY2026Q2",
+      "fiscalYearEnd": "1231",
+      "accession": "0001628280-26-049922",
+      "acceptanceDateTime": "2026-07-28T10:58:13.000Z",
+      "exhibitUrl": "https://www.sec.gov/Archives/edgar/data/21344/000162828026049922/a2026q2earningsreleaseex-9.htm",
+      "exhibitSha256": "6bc5666c7c0951f9cb93a9feb5a637bb8c6f600b8d6b8fd3368dac84ebc81d66",
+      "periodicAccession": "0001628280-26-050503",
+      "periodicForm": "10-Q",
+      "periodEnd": "2026-07-03",
+      "key": {
+        "fiscalPeriod": "FY2026Q2",
+        "REVENUE": {
+          "value": 13380000000,
+          "concept": "Revenues",
+          "accn": "0001628280-26-050503"
+        },
+        "EPS_GAAP_DILUTED": {
+          "value": 1.03,
+          "concept": "EarningsPerShareDiluted",
+          "accn": "0001628280-26-050503"
+        }
+      },
+      "traps": []
+    },
+    {
+      "id": "MCD-FY2026Q3",
+      "set": "holdout",
+      "ticker": "MCD",
+      "cik": 63908,
+      "fiscalPeriod": "FY2026Q3",
+      "fiscalYearEnd": "1231",
+      "accession": "0000063908-26-000080",
+      "acceptanceDateTime": "2026-11-04T12:01:40.000Z",
+      "exhibitUrl": "https://www.sec.gov/Archives/edgar/data/63908/000006390826000080/exhibit991-9302026.htm",
+      "exhibitSha256": "15da0e1bbe9579895020ddc43da14fb4d97a3c38df15ae1978978fd8e8f203b5",
+      "periodicAccession": "0000063908-26-000083",
+      "periodicForm": "10-Q",
+      "periodEnd": "2026-09-30",
+      "key": {
+        "fiscalPeriod": "FY2026Q3",
+        "REVENUE": {
+          "value": 7157000000,
+          "concept": "Revenues",
+          "accn": "0000063908-26-000083"
+        },
+        "EPS_GAAP_DILUTED": {
+          "value": 3.51,
+          "concept": "EarningsPerShareDiluted",
+          "accn": "0000063908-26-000083"
+        }
+      },
+      "traps": []
+    },
+    {
+      "id": "MCD-FY2026Q2",
+      "set": "holdout",
+      "ticker": "MCD",
+      "cik": 63908,
+      "fiscalPeriod": "FY2026Q2",
+      "fiscalYearEnd": "1231",
+      "accession": "0000063908-26-000067",
+      "acceptanceDateTime": "2026-08-04T11:01:40.000Z",
+      "exhibitUrl": "https://www.sec.gov/Archives/edgar/data/63908/000006390826000067/exhibit991-6302026.htm",
+      "exhibitSha256": "00f1317fa3264a3f20ffdb5a1ec8781341df3954e814c7c22b03ef6e31f7b2ee",
+      "periodicAccession": "0000063908-26-000073",
+      "periodicForm": "10-Q",
+      "periodEnd": "2026-06-30",
+      "key": {
+        "fiscalPeriod": "FY2026Q2",
+        "REVENUE": {
+          "value": 7099000000,
+          "concept": "Revenues",
+          "accn": "0000063908-26-000073"
+        },
+        "EPS_GAAP_DILUTED": {
+          "value": 3.32,
+          "concept": "EarningsPerShareDiluted",
+          "accn": "0000063908-26-000073"
+        }
+      },
+      "traps": []
+    },
+    {
+      "id": "NFLX-FY2026Q3",
+      "set": "holdout",
+      "ticker": "NFLX",
+      "cik": 1065280,
+      "fiscalPeriod": "FY2026Q3",
+      "fiscalYearEnd": "1231",
+      "accession": "0001065280-26-000290",
+      "acceptanceDateTime": "2026-10-20T20:01:55.000Z",
+      "exhibitUrl": "https://www.sec.gov/Archives/edgar/data/1065280/000106528026000290/ex991_q326.htm",
+      "exhibitSha256": "76cbeae1656007bd1fc9966560302d7d13afd6d7027b720e1879084e30a20184",
+      "periodicAccession": "0001065280-26-000291",
+      "periodicForm": "10-Q",
+      "periodEnd": "2026-09-30",
+      "key": {
+        "fiscalPeriod": "FY2026Q3",
+        "REVENUE": {
+          "value": 12874176000,
+          "concept": "Revenues",
+          "accn": "0001065280-26-000291"
+        },
+        "EPS_GAAP_DILUTED": {
+          "value": 0.87,
+          "concept": "EarningsPerShareDiluted",
+          "accn": "0001065280-26-000291"
+        }
+      },
+      "traps": []
+    },
+    {
+      "id": "NFLX-FY2026Q2",
+      "set": "holdout",
+      "ticker": "NFLX",
+      "cik": 1065280,
+      "fiscalPeriod": "FY2026Q2",
+      "fiscalYearEnd": "1231",
+      "accession": "0001065280-26-000211",
+      "acceptanceDateTime": "2026-07-16T20:03:19.000Z",
+      "exhibitUrl": "https://www.sec.gov/Archives/edgar/data/1065280/000106528026000211/ex991_q226.htm",
+      "exhibitSha256": "e1716eb4e587be813b53ff968bd694790b2febed94795511bcc3885cbb4da1bf",
+      "periodicAccession": "0001065280-26-000212",
+      "periodicForm": "10-Q",
+      "periodEnd": "2026-06-30",
+      "key": {
+        "fiscalPeriod": "FY2026Q2",
+        "REVENUE": {
+          "value": 12559938000,
+          "concept": "Revenues",
+          "accn": "0001065280-26-000212"
+        },
+        "EPS_GAAP_DILUTED": {
+          "value": 0.8,
+          "concept": "EarningsPerShareDiluted",
+          "accn": "0001065280-26-000212"
+        }
+      },
+      "traps": []
+    },
+    {
+      "id": "AMD-FY2026Q3",
+      "set": "holdout",
+      "ticker": "AMD",
+      "cik": 2488,
+      "fiscalPeriod": "FY2026Q3",
+      "fiscalYearEnd": "1226",
+      "accession": "0000002488-26-000188",
+      "acceptanceDateTime": "2026-11-03T21:16:27.000Z",
+      "exhibitUrl": "https://www.sec.gov/Archives/edgar/data/2488/000000248826000188/q32026991.htm",
+      "exhibitSha256": "fd4bd2c20a3e6725ee4b29d3e58a6e587db1cba12268bba36f351d66bc2d506b",
+      "periodicAccession": "0000002488-26-000191",
+      "periodicForm": "10-Q",
+      "periodEnd": "2026-09-26",
+      "key": {
+        "fiscalPeriod": "FY2026Q3",
+        "REVENUE": {
+          "value": 13377000000,
+          "concept": "RevenueFromContractWithCustomerExcludingAssessedTax",
+          "accn": "0000002488-26-000191"
+        },
+        "EPS_GAAP_DILUTED": {
+          "value": 1.46,
+          "concept": "EarningsPerShareDiluted",
+          "accn": "0000002488-26-000191"
+        }
+      },
+      "traps": []
+    },
+    {
+      "id": "AMD-FY2026Q2",
+      "set": "holdout",
+      "ticker": "AMD",
+      "cik": 2488,
+      "fiscalPeriod": "FY2026Q2",
+      "fiscalYearEnd": "1226",
+      "accession": "0000002488-26-000121",
+      "acceptanceDateTime": "2026-08-04T20:16:24.000Z",
+      "exhibitUrl": "https://www.sec.gov/Archives/edgar/data/2488/000000248826000121/q22026991.htm",
+      "exhibitSha256": "2cc339fbd1daf24bea89ce8c759188a1be77c350856e72ce2f3156d84e6da02b",
+      "periodicAccession": "0000002488-26-000123",
+      "periodicForm": "10-Q",
+      "periodEnd": "2026-06-27",
+      "key": {
+        "fiscalPeriod": "FY2026Q2",
+        "REVENUE": {
+          "value": 11536000000,
+          "concept": "RevenueFromContractWithCustomerExcludingAssessedTax",
+          "accn": "0000002488-26-000123"
+        },
+        "EPS_GAAP_DILUTED": {
+          "value": 1.38,
+          "concept": "EarningsPerShareDiluted",
+          "accn": "0000002488-26-000123"
+        }
+      },
+      "traps": []
+    },
+    {
+      "id": "UBER-FY2026Q3",
+      "set": "holdout",
+      "ticker": "UBER",
+      "cik": 1543151,
+      "fiscalPeriod": "FY2026Q3",
+      "fiscalYearEnd": "1231",
+      "accession": "0001543151-26-000039",
+      "acceptanceDateTime": "2026-11-04T11:55:39.000Z",
+      "exhibitUrl": "https://www.sec.gov/Archives/edgar/data/1543151/000154315126000039/uberq326earningspressrelea.htm",
+      "exhibitSha256": "fbe8c115ffd876dc141922eef8c10324b087881fe599b72b457e5adbffd0f02e",
+      "periodicAccession": "0001543151-26-000041",
+      "periodicForm": "10-Q",
+      "periodEnd": "2026-09-30",
+      "key": {
+        "fiscalPeriod": "FY2026Q3",
+        "REVENUE": {
+          "value": 14766000000,
+          "concept": "Revenues",
+          "accn": "0001543151-26-000041"
+        },
+        "EPS_GAAP_DILUTED": {
+          "value": 0.25,
+          "concept": "EarningsPerShareDiluted",
+          "accn": "0001543151-26-000041"
+        }
+      },
+      "traps": []
+    },
+    {
+      "id": "UBER-FY2026Q2",
+      "set": "holdout",
+      "ticker": "UBER",
+      "cik": 1543151,
+      "fiscalPeriod": "FY2026Q2",
+      "fiscalYearEnd": "1231",
+      "accession": "0001543151-26-000027",
+      "acceptanceDateTime": "2026-08-05T10:56:58.000Z",
+      "exhibitUrl": "https://www.sec.gov/Archives/edgar/data/1543151/000154315126000027/uberq226earningspressrelea.htm",
+      "exhibitSha256": "d31951bafddb65d51351422ebcf60d9b4ce3cc45e84a299ad7174a9370a4d6d4",
+      "periodicAccession": "0001543151-26-000032",
+      "periodicForm": "10-Q",
+      "periodEnd": "2026-06-30",
+      "key": {
+        "fiscalPeriod": "FY2026Q2",
+        "REVENUE": {
+          "value": 14191000000,
+          "concept": "Revenues",
+          "accn": "0001543151-26-000032"
+        },
+        "EPS_GAAP_DILUTED": {
+          "value": 1.17,
+          "concept": "EarningsPerShareDiluted",
+          "accn": "0001543151-26-000032"
+        }
+      },
+      "traps": []
+    },
+    {
+      "id": "PLTR-FY2026Q3",
+      "set": "holdout",
+      "ticker": "PLTR",
+      "cik": 1321655,
+      "fiscalPeriod": "FY2026Q3",
+      "fiscalYearEnd": "1231",
+      "accession": "0001321655-26-000045",
+      "acceptanceDateTime": "2026-11-02T21:06:48.000Z",
+      "exhibitUrl": "https://www.sec.gov/Archives/edgar/data/1321655/000132165526000045/a2026q3ex991pressrelease.htm",
+      "exhibitSha256": "0395d0a62b2951f5f721a640fcd15a2365706e76a358b39fd877d70d5913855f",
+      "periodicAccession": "0001321655-26-000048",
+      "periodicForm": "10-Q",
+      "periodEnd": "2026-09-30",
+      "key": {
+        "fiscalPeriod": "FY2026Q3",
+        "REVENUE": {
+          "value": 2313411000,
+          "concept": "RevenueFromContractWithCustomerExcludingAssessedTax",
+          "accn": "0001321655-26-000048"
+        },
+        "EPS_GAAP_DILUTED": {
+          "value": 0.44,
+          "concept": "EarningsPerShareDiluted",
+          "accn": "0001321655-26-000048"
+        }
+      },
+      "traps": []
+    },
+    {
+      "id": "PLTR-FY2026Q2",
+      "set": "holdout",
+      "ticker": "PLTR",
+      "cik": 1321655,
+      "fiscalPeriod": "FY2026Q2",
+      "fiscalYearEnd": "1231",
+      "accession": "0001321655-26-000039",
+      "acceptanceDateTime": "2026-08-03T20:06:14.000Z",
+      "exhibitUrl": "https://www.sec.gov/Archives/edgar/data/1321655/000132165526000039/a2026q2ex991pressrelease.htm",
+      "exhibitSha256": "e6a0fd000e2d96115a4de84f40add1de3f483567a5d46794153b7e7448734e79",
+      "periodicAccession": "0001321655-26-000041",
+      "periodicForm": "10-Q",
+      "periodEnd": "2026-06-30",
+      "key": {
+        "fiscalPeriod": "FY2026Q2",
+        "REVENUE": {
+          "value": 1935464000,
+          "concept": "RevenueFromContractWithCustomerExcludingAssessedTax",
+          "accn": "0001321655-26-000041"
+        },
+        "EPS_GAAP_DILUTED": {
+          "value": 0.41,
+          "concept": "EarningsPerShareDiluted",
+          "accn": "0001321655-26-000041"
+        }
+      },
+      "traps": []
+    },
+    {
+      "id": "INTU-FY2027Q1",
+      "set": "holdout",
+      "ticker": "INTU",
+      "cik": 896878,
+      "fiscalPeriod": "FY2027Q1",
+      "fiscalYearEnd": "0731",
+      "accession": "0000896878-26-000043",
+      "acceptanceDateTime": "2026-11-19T21:08:04.000Z",
+      "exhibitUrl": "https://www.sec.gov/Archives/edgar/data/896878/000089687826000043/fy27q1earningspressrelease.htm",
+      "exhibitSha256": "2d8858c2b6cd02b4343f63c5d1f0e785c4c10d32edfc3859fa62f7ad80fbc838",
+      "periodicAccession": "0000896878-26-000045",
+      "periodicForm": "10-Q",
+      "periodEnd": "2026-10-31",
+      "key": {
+        "fiscalPeriod": "FY2027Q1",
+        "REVENUE": {
+          "value": 4354000000,
+          "concept": "Revenues",
+          "accn": "0000896878-26-000045",
+          "alternatives": [
+            {
+              "concept": "Revenues",
+              "value": 4354000000
+            },
+            {
+              "concept": "RevenueFromContractWithCustomerExcludingAssessedTax",
+              "value": 4354000000
+            }
+          ]
+        },
+        "EPS_GAAP_DILUTED": {
+          "value": 2.59,
+          "concept": "EarningsPerShareDiluted",
+          "accn": "0000896878-26-000045"
+        }
+      },
+      "traps": []
+    },
+    {
+      "id": "INTU-FY2026Q4",
+      "set": "holdout",
+      "ticker": "INTU",
+      "cik": 896878,
+      "fiscalPeriod": "FY2026Q4",
+      "fiscalYearEnd": "0731",
+      "accession": "0000896878-26-000029",
+      "acceptanceDateTime": "2026-08-25T20:02:29.000Z",
+      "exhibitUrl": "https://www.sec.gov/Archives/edgar/data/896878/000089687826000029/fy26q4earningspressrelease.htm",
+      "exhibitSha256": "2e97556ae19bad7af99be9afe45a0706a71ca6d7e87ebc4a003e24f3f94d59f2",
+      "periodicAccession": "0000896878-26-000037",
+      "periodicForm": "10-K",
+      "periodEnd": "2026-07-31",
+      "key": {
+        "fiscalPeriod": "FY2026Q4",
+        "REVENUE": {
+          "value": 4354000000,
+          "concept": "Revenues",
+          "accn": "0000896878-26-000037",
+          "derived": "fiscal year minus nine-month YTD",
+          "alternatives": [
+            {
+              "concept": "Revenues",
+              "value": 4354000000
+            },
+            {
+              "concept": "RevenueFromContractWithCustomerExcludingAssessedTax",
+              "value": 4354000000
+            }
+          ]
+        },
+        "EPS_GAAP_DILUTED": null
+      },
+      "traps": [
+        "q4_from_annual"
+      ]
+    },
+    {
+      "id": "MU-FY2026Q4",
+      "set": "holdout",
+      "ticker": "MU",
+      "cik": 723125,
+      "fiscalPeriod": "FY2026Q4",
+      "fiscalYearEnd": "0902",
+      "accession": "0000723125-26-000018",
+      "acceptanceDateTime": "2026-09-30T20:02:22.000Z",
+      "exhibitUrl": "https://www.sec.gov/Archives/edgar/data/723125/000072312526000018/a2026q4ex991-pressrelease.htm",
+      "exhibitSha256": "1104c610bf00cfb1a1376d78da80e8aec0091ce5889b6221b6f8f96e9c21e29a",
+      "periodicAccession": "0000723125-26-000023",
+      "periodicForm": "10-K",
+      "periodEnd": "2026-09-03",
+      "key": {
+        "fiscalPeriod": "FY2026Q4",
+        "REVENUE": {
+          "value": 54229000000,
+          "concept": "RevenueFromContractWithCustomerExcludingAssessedTax",
+          "accn": "0000723125-26-000023",
+          "derived": "fiscal year minus nine-month YTD"
+        },
+        "EPS_GAAP_DILUTED": null
+      },
+      "traps": [
+        "q4_from_annual"
+      ]
+    },
+    {
+      "id": "MU-FY2026Q3",
+      "set": "holdout",
+      "ticker": "MU",
+      "cik": 723125,
+      "fiscalPeriod": "FY2026Q3",
+      "fiscalYearEnd": "0902",
+      "accession": "0000723125-26-000013",
+      "acceptanceDateTime": "2026-06-24T20:02:01.000Z",
+      "exhibitUrl": "https://www.sec.gov/Archives/edgar/data/723125/000072312526000013/a2026q3ex991-pressrelease.htm",
+      "exhibitSha256": "bd580014defe0897fe8c264dd82ea24155908bfab99e470844077acddf2ff320",
+      "periodicAccession": "0000723125-26-000015",
+      "periodicForm": "10-Q",
+      "periodEnd": "2026-05-28",
+      "key": {
+        "fiscalPeriod": "FY2026Q3",
+        "REVENUE": {
+          "value": 41456000000,
+          "concept": "RevenueFromContractWithCustomerExcludingAssessedTax",
+          "accn": "0000723125-26-000015"
+        },
+        "EPS_GAAP_DILUTED": {
+          "value": 24.67,
+          "concept": "EarningsPerShareDiluted",
+          "accn": "0000723125-26-000015"
+        }
+      },
+      "traps": []
+    },
+    {
+      "id": "CRWD-FY2027Q3",
+      "set": "holdout",
+      "ticker": "CRWD",
+      "cik": 1535527,
+      "fiscalPeriod": "FY2027Q3",
+      "fiscalYearEnd": "0131",
+      "accession": "0001535527-26-000035",
+      "acceptanceDateTime": "2026-11-23T11:04:51.000Z",
+      "exhibitUrl": "https://www.sec.gov/Archives/edgar/data/1535527/000153552726000035/crwd-20261123xex991.htm",
+      "exhibitSha256": "c68f57563c62e56e859eeb7c3707670ffb8b298177891945dd306438741f96a2",
+      "periodicAccession": "0001535527-26-000038",
+      "periodicForm": "10-Q",
+      "periodEnd": "2026-10-31",
+      "key": {
+        "fiscalPeriod": "FY2027Q3",
+        "REVENUE": {
+          "value": 1583419000,
+          "concept": "RevenueFromContractWithCustomerIncludingAssessedTax",
+          "accn": "0001535527-26-000038"
+        },
+        "EPS_GAAP_DILUTED": {
+          "value": 0.02,
+          "concept": "EarningsPerShareDiluted",
+          "accn": "0001535527-26-000038"
+        }
+      },
+      "traps": []
+    },
+    {
+      "id": "CRWD-FY2027Q2",
+      "set": "holdout",
+      "ticker": "CRWD",
+      "cik": 1535527,
+      "fiscalPeriod": "FY2027Q2",
+      "fiscalYearEnd": "0131",
+      "accession": "0001535527-26-000029",
+      "acceptanceDateTime": "2026-08-26T20:07:02.000Z",
+      "exhibitUrl": "https://www.sec.gov/Archives/edgar/data/1535527/000153552726000029/crwd-20260826xex991.htm",
+      "exhibitSha256": "f16338d3c450fd073c5ceb41f43170ddb6f8f840386c27578ebdb53773712c6e",
+      "periodicAccession": "0001535527-26-000031",
+      "periodicForm": "10-Q",
+      "periodEnd": "2026-07-31",
+      "key": {
+        "fiscalPeriod": "FY2027Q2",
+        "REVENUE": {
+          "value": 1470897000,
+          "concept": "RevenueFromContractWithCustomerIncludingAssessedTax",
+          "accn": "0001535527-26-000031"
+        },
+        "EPS_GAAP_DILUTED": {
+          "value": 0.01,
+          "concept": "EarningsPerShareDiluted",
+          "accn": "0001535527-26-000031"
+        }
+      },
+      "traps": []
+    },
+    {
+      "id": "SNOW-FY2027Q2",
+      "set": "holdout",
+      "ticker": "SNOW",
+      "cik": 1640147,
+      "fiscalPeriod": "FY2027Q2",
+      "fiscalYearEnd": "0131",
+      "accession": "0001640147-26-000033",
+      "acceptanceDateTime": "2026-09-02T20:08:29.000Z",
+      "exhibitUrl": "https://www.sec.gov/Archives/edgar/data/1640147/000164014726000033/fy2027q2earnings.htm",
+      "exhibitSha256": "d7d99cec302c293cfa33577e6e9adf2ea97adfc56800516c284dfdc0a145f590",
+      "periodicAccession": "0001640147-26-000037",
+      "periodicForm": "10-Q",
+      "periodEnd": "2026-07-31",
+      "key": {
+        "fiscalPeriod": "FY2027Q2",
+        "REVENUE": {
+          "value": 1546793000,
+          "concept": "RevenueFromContractWithCustomerExcludingAssessedTax",
+          "accn": "0001640147-26-000037"
+        },
+        "EPS_GAAP_DILUTED": {
+          "value": -0.55,
+          "concept": "EarningsPerShareDiluted",
+          "accn": "0001640147-26-000037"
+        }
+      },
+      "traps": []
+    },
+    {
+      "id": "SNOW-FY2027Q1",
+      "set": "holdout",
+      "ticker": "SNOW",
+      "cik": 1640147,
+      "fiscalPeriod": "FY2027Q1",
+      "fiscalYearEnd": "0131",
+      "accession": "0001640147-26-000027",
+      "acceptanceDateTime": "2026-05-27T20:07:20.000Z",
+      "exhibitUrl": "https://www.sec.gov/Archives/edgar/data/1640147/000164014726000027/fy2027q1earnings.htm",
+      "exhibitSha256": "0e112a7db9ed625b28a7ffb825c316a1b0a353244f8651739aeb94c0b5fd7aba",
+      "periodicAccession": "0001640147-26-000030",
+      "periodicForm": "10-Q",
+      "periodEnd": "2026-04-30",
+      "key": {
+        "fiscalPeriod": "FY2027Q1",
+        "REVENUE": {
+          "value": 1390951000,
+          "concept": "RevenueFromContractWithCustomerExcludingAssessedTax",
+          "accn": "0001640147-26-000030"
+        },
+        "EPS_GAAP_DILUTED": {
+          "value": -0.86,
+          "concept": "EarningsPerShareDiluted",
+          "accn": "0001640147-26-000030"
+        }
+      },
+      "traps": []
+    },
+    {
+      "id": "ULTA-FY2026Q2",
+      "set": "holdout",
+      "ticker": "ULTA",
+      "cik": 1403568,
+      "fiscalPeriod": "FY2026Q2",
+      "fiscalYearEnd": "0130",
+      "accession": "0001104659-26-102438",
+      "acceptanceDateTime": "2026-08-27T20:07:37.000Z",
+      "exhibitUrl": "https://www.sec.gov/Archives/edgar/data/1403568/000110465926102438/ulta-20260827xex99d1.htm",
+      "exhibitSha256": "f4d719bce13818b3add732a039ee97957f625218ea26d08eb18bffef9414074f",
+      "periodicAccession": "0001104659-26-102442",
+      "periodicForm": "10-Q",
+      "periodEnd": "2026-08-01",
+      "key": {
+        "fiscalPeriod": "FY2026Q2",
+        "REVENUE": {
+          "value": 3035676000,
+          "concept": "Revenues",
+          "accn": "0001104659-26-102442"
+        },
+        "EPS_GAAP_DILUTED": {
+          "value": 6.55,
+          "concept": "EarningsPerShareDiluted",
+          "accn": "0001104659-26-102442"
+        }
+      },
+      "traps": []
+    },
+    {
+      "id": "ULTA-FY2026Q1",
+      "set": "holdout",
+      "ticker": "ULTA",
+      "cik": 1403568,
+      "fiscalPeriod": "FY2026Q1",
+      "fiscalYearEnd": "0130",
+      "accession": "0001104659-26-069464",
+      "acceptanceDateTime": "2026-06-02T20:06:38.000Z",
+      "exhibitUrl": "https://www.sec.gov/Archives/edgar/data/1403568/000110465926069464/ulta-20260602xex99d1.htm",
+      "exhibitSha256": "3e1ecc61ce36087616eb595304b392bd7a57c1e6b125b39f1473151a065b39f3",
+      "periodicAccession": "0001104659-26-069491",
+      "periodicForm": "10-Q",
+      "periodEnd": "2026-05-02",
+      "key": {
+        "fiscalPeriod": "FY2026Q1",
+        "REVENUE": {
+          "value": 3163857000,
+          "concept": "Revenues",
+          "accn": "0001104659-26-069491"
+        },
+        "EPS_GAAP_DILUTED": {
+          "value": 7.74,
+          "concept": "EarningsPerShareDiluted",
+          "accn": "0001104659-26-069491"
+        }
+      },
+      "traps": []
+    },
+    {
+      "id": "BAC-FY2026Q3",
+      "set": "holdout",
+      "ticker": "BAC",
+      "cik": 70858,
+      "fiscalPeriod": "FY2026Q3",
+      "fiscalYearEnd": "1231",
+      "accession": "0000070858-26-000481",
+      "acceptanceDateTime": "2026-10-14T10:44:44.000Z",
+      "exhibitUrl": "https://www.sec.gov/Archives/edgar/data/70858/000007085826000481/bac-09302026ex993.htm",
+      "exhibitSha256": "e45723a02bf892d30877727c9c3a8ac04d50ba29433c44be0a5b0221e10c8e79",
+      "periodicAccession": "0000070858-26-000548",
+      "periodicForm": "10-Q",
+      "periodEnd": "2026-09-30",
+      "key": {
+        "fiscalPeriod": "FY2026Q3",
+        "REVENUE": {
+          "value": 29958000000,
+          "concept": "Revenues",
+          "accn": "0000070858-26-000548"
+        },
+        "EPS_GAAP_DILUTED": {
+          "value": 0.91,
+          "concept": "EarningsPerShareDiluted",
+          "accn": "0000070858-26-000548"
+        }
+      },
+      "traps": []
+    },
+    {
+      "id": "BAC-FY2026Q2",
+      "set": "holdout",
+      "ticker": "BAC",
+      "cik": 70858,
+      "fiscalPeriod": "FY2026Q2",
+      "fiscalYearEnd": "1231",
+      "accession": "0000070858-26-000353",
+      "acceptanceDateTime": "2026-07-14T10:45:08.000Z",
+      "exhibitUrl": "https://www.sec.gov/Archives/edgar/data/70858/000007085826000353/bac-06302026ex993.htm",
+      "exhibitSha256": "0c425571f36ff3d9dfaf1b2ba96b70b4c607c77aecccde891001d59e0ea8edc4",
+      "periodicAccession": "0000070858-26-000394",
+      "periodicForm": "10-Q",
+      "periodEnd": "2026-06-30",
+      "key": {
+        "fiscalPeriod": "FY2026Q2",
+        "REVENUE": {
+          "value": 31558000000,
+          "concept": "Revenues",
+          "accn": "0000070858-26-000394"
+        },
+        "EPS_GAAP_DILUTED": {
+          "value": 1.21,
+          "concept": "EarningsPerShareDiluted",
+          "accn": "0000070858-26-000394"
+        }
+      },
+      "traps": []
+    },
+    {
+      "id": "ELF-FY2027Q2",
+      "set": "holdout",
+      "ticker": "ELF",
+      "cik": 1600033,
+      "fiscalPeriod": "FY2027Q2",
+      "fiscalYearEnd": "0331",
+      "accession": "0001600033-26-000048",
+      "acceptanceDateTime": "2026-11-04T21:11:57.000Z",
+      "exhibitUrl": "https://www.sec.gov/Archives/edgar/data/1600033/000160003326000048/q22027er-991.htm",
+      "exhibitSha256": "0c6e45ba09987cc6f123af1c8074a7fc0ba7e4cd7348eb93a8a906e06879c427",
+      "periodicAccession": "0001600033-26-000050",
+      "periodicForm": "10-Q",
+      "periodEnd": "2026-09-30",
+      "key": {
+        "fiscalPeriod": "FY2027Q2",
+        "REVENUE": {
+          "value": 520816000,
+          "concept": "RevenueFromContractWithCustomerExcludingAssessedTax",
+          "accn": "0001600033-26-000050"
+        },
+        "EPS_GAAP_DILUTED": {
+          "value": 0.5,
+          "concept": "EarningsPerShareDiluted",
+          "accn": "0001600033-26-000050"
+        }
+      },
+      "traps": []
+    },
+    {
+      "id": "ELF-FY2027Q1",
+      "set": "holdout",
+      "ticker": "ELF",
+      "cik": 1600033,
+      "fiscalPeriod": "FY2027Q1",
+      "fiscalYearEnd": "0331",
+      "accession": "0001600033-26-000036",
+      "acceptanceDateTime": "2026-08-05T20:14:25.000Z",
+      "exhibitUrl": "https://www.sec.gov/Archives/edgar/data/1600033/000160003326000036/q12027er-991.htm",
+      "exhibitSha256": "e3b2dda7b99eea149caec4261c6138972fe7befade41e39e0cfab610e2484e5a",
+      "periodicAccession": "0001600033-26-000040",
+      "periodicForm": "10-Q",
+      "periodEnd": "2026-06-30",
+      "key": {
+        "fiscalPeriod": "FY2027Q1",
+        "REVENUE": {
+          "value": 479373000,
+          "concept": "RevenueFromContractWithCustomerExcludingAssessedTax",
+          "accn": "0001600033-26-000040"
+        },
+        "EPS_GAAP_DILUTED": {
+          "value": 1.12,
+          "concept": "EarningsPerShareDiluted",
+          "accn": "0001600033-26-000040"
+        }
+      },
+      "traps": []
+    },
+    {
+      "id": "SHAK-FY2026Q3",
+      "set": "holdout",
+      "ticker": "SHAK",
+      "cik": 1620533,
+      "fiscalPeriod": "FY2026Q3",
+      "fiscalYearEnd": "1230",
+      "accession": "0001620533-26-000040",
+      "acceptanceDateTime": "2026-11-05T12:02:12.000Z",
+      "exhibitUrl": "https://www.sec.gov/Archives/edgar/data/1620533/000162053326000040/shak-20261105_exhibit991.htm",
+      "exhibitSha256": "ad05a45fac984afa69260e90d8bcb8ec98674d71f565734e379f078ccf01a863",
+      "periodicAccession": "0001620533-26-000041",
+      "periodicForm": "10-Q",
+      "periodEnd": "2026-09-30",
+      "key": {
+        "fiscalPeriod": "FY2026Q3",
+        "REVENUE": {
+          "value": 423273000,
+          "concept": "RevenueFromContractWithCustomerExcludingAssessedTax",
+          "accn": "0001620533-26-000041"
+        },
+        "EPS_GAAP_DILUTED": {
+          "value": 0.39,
+          "concept": "EarningsPerShareDiluted",
+          "accn": "0001620533-26-000041"
+        }
+      },
+      "traps": []
+    },
+    {
+      "id": "SHAK-FY2026Q2",
+      "set": "holdout",
+      "ticker": "SHAK",
+      "cik": 1620533,
+      "fiscalPeriod": "FY2026Q2",
+      "fiscalYearEnd": "1230",
+      "accession": "0001620533-26-000033",
+      "acceptanceDateTime": "2026-08-05T11:04:40.000Z",
+      "exhibitUrl": "https://www.sec.gov/Archives/edgar/data/1620533/000162053326000033/shak-20260805_exhibit991.htm",
+      "exhibitSha256": "ca8cd71cce5b54f8912f1ec834377e492683cfc51ac07610513cf0db053ab2ea",
+      "periodicAccession": "0001620533-26-000034",
+      "periodicForm": "10-Q",
+      "periodEnd": "2026-07-01",
+      "key": {
+        "fiscalPeriod": "FY2026Q2",
+        "REVENUE": {
+          "value": 417618000,
+          "concept": "RevenueFromContractWithCustomerExcludingAssessedTax",
+          "accn": "0001620533-26-000034"
+        },
+        "EPS_GAAP_DILUTED": {
+          "value": 0.37,
+          "concept": "EarningsPerShareDiluted",
+          "accn": "0001620533-26-000034"
+        }
+      },
+      "traps": []
+    },
+    {
+      "id": "DECK-FY2027Q2",
+      "set": "holdout",
+      "ticker": "DECK",
+      "cik": 910521,
+      "fiscalPeriod": "FY2027Q2",
+      "fiscalYearEnd": "0331",
+      "accession": "0000910521-26-000028",
+      "acceptanceDateTime": "2026-10-22T20:09:31.000Z",
+      "exhibitUrl": "https://www.sec.gov/Archives/edgar/data/910521/000091052126000028/deckex991pressrelease-9302.htm",
+      "exhibitSha256": "a631ec8b11e90b6a99b0124ab5058921133d49d136b6679e172c9acde4b27264",
+      "periodicAccession": "0001628280-26-068116",
+      "periodicForm": "10-Q",
+      "periodEnd": "2026-09-30",
+      "key": {
+        "fiscalPeriod": "FY2027Q2",
+        "REVENUE": {
+          "value": 1480554000,
+          "concept": "RevenueFromContractWithCustomerExcludingAssessedTax",
+          "accn": "0001628280-26-068116"
+        },
+        "EPS_GAAP_DILUTED": {
+          "value": 2.31,
+          "concept": "EarningsPerShareDiluted",
+          "accn": "0001628280-26-068116"
+        }
+      },
+      "traps": []
+    },
+    {
+      "id": "DECK-FY2027Q1",
+      "set": "holdout",
+      "ticker": "DECK",
+      "cik": 910521,
+      "fiscalPeriod": "FY2027Q1",
+      "fiscalYearEnd": "0331",
+      "accession": "0000910521-26-000015",
+      "acceptanceDateTime": "2026-07-23T20:07:23.000Z",
+      "exhibitUrl": "https://www.sec.gov/Archives/edgar/data/910521/000091052126000015/deckex991pressrelease-6302.htm",
+      "exhibitSha256": "d0958509285f0e36bfe01622269c89eb7d0d0b8ef4774cb080870d37ecc86b60",
+      "periodicAccession": "0000910521-26-000022",
+      "periodicForm": "10-Q",
+      "periodEnd": "2026-06-30",
+      "key": {
+        "fiscalPeriod": "FY2027Q1",
+        "REVENUE": {
+          "value": 1019531000,
+          "concept": "RevenueFromContractWithCustomerExcludingAssessedTax",
+          "accn": "0000910521-26-000022"
+        },
+        "EPS_GAAP_DILUTED": {
+          "value": 0.94,
+          "concept": "EarningsPerShareDiluted",
+          "accn": "0000910521-26-000022"
+        }
+      },
+      "traps": []
+    }
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "name": "@sandbag/agent",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Sandbag resolver: pulls earnings releases from SEC EDGAR and extracts market-resolving figures with two independent methods.",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "resolve": "tsx src/cli.ts",
+    "eval:select": "tsx eval/select.ts",
+    "eval": "tsx eval/run.ts",
+    "eval:render": "tsx eval/render.ts",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "curate": "tsx src/curate/cli.ts"
+  },
+  "dependencies": {
+    "cheerio": "^1.2.0",
+    "domhandler": "^6.0.1",
+    "viem": "^2.58.8",
+    "@sandbag/sdk": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
+  }
+}

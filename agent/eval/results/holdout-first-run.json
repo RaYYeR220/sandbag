@@ -1,0 +1,168 @@
+{
+  "generatedAt": "2026-12-01T14:05:26.920Z",
+  "note": "First evaluation of the holdout panel, before any change prompted by holdout results.",
+  "combined": {
+    "sandbag": {
+      "n": 58,
+      "correct": 50,
+      "wrong": 0,
+      "abstain": 8,
+      "accuracy": 0.8621,
+      "wrongRate": 0,
+      "abstainRate": 0.1379,
+      "precision": 1
+    },
+    "table_only": {
+      "n": 58,
+      "correct": 56,
+      "wrong": 0,
+      "abstain": 2,
+      "accuracy": 0.9655,
+      "wrongRate": 0,
+      "abstainRate": 0.0345,
+      "precision": 1
+    },
+    "llm_only": {
+      "n": 58,
+      "correct": 53,
+      "wrong": 4,
+      "abstain": 1,
+      "accuracy": 0.9138,
+      "wrongRate": 0.069,
+      "abstainRate": 0.0172,
+      "precision": 0.9298
+    },
+    "naive_llm": {
+      "n": 58,
+      "correct": 49,
+      "wrong": 9,
+      "abstain": 0,
+      "accuracy": 0.8448,
+      "wrongRate": 0.1552,
+      "abstainRate": 0,
+      "precision": 0.8448
+    },
+    "regex": {
+      "n": 58,
+      "correct": 31,
+      "wrong": 13,
+      "abstain": 14,
+      "accuracy": 0.5345,
+      "wrongRate": 0.2241,
+      "abstainRate": 0.2414,
+      "precision": 0.7045
+    }
+  },
+  "summary": {
+    "sandbag": {
+      "REVENUE": {
+        "n": 30,
+        "correct": 25,
+        "wrong": 0,
+        "abstain": 5,
+        "accuracy": 0.8333,
+        "wrongRate": 0,
+        "abstainRate": 0.1667,
+        "precision": 1
+      },
+      "EPS_GAAP_DILUTED": {
+        "n": 28,
+        "correct": 25,
+        "wrong": 0,
+        "abstain": 3,
+        "accuracy": 0.8929,
+        "wrongRate": 0,
+        "abstainRate": 0.1071,
+        "precision": 1
+      }
+    },
+    "table_only": {
+      "REVENUE": {
+        "n": 30,
+        "correct": 28,
+        "wrong": 0,
+        "abstain": 2,
+        "accuracy": 0.9333,
+        "wrongRate": 0,
+        "abstainRate": 0.0667,
+        "precision": 1
+      },
+      "EPS_GAAP_DILUTED": {
+        "n": 28,
+        "correct": 28,
+        "wrong": 0,
+        "abstain": 0,
+        "accuracy": 1,
+        "wrongRate": 0,
+        "abstainRate": 0,
+        "precision": 1
+      }
+    },
+    "llm_only": {
+      "REVENUE": {
+        "n": 30,
+        "correct": 28,
+        "wrong": 2,
+        "abstain": 0,
+        "accuracy": 0.9333,
+        "wrongRate": 0.0667,
+        "abstainRate": 0,
+        "precision": 0.9333
+      },
+      "EPS_GAAP_DILUTED": {
+        "n": 28,
+        "correct": 25,
+        "wrong": 2,
+        "abstain": 1,
+        "accuracy": 0.8929,
+        "wrongRate": 0.0714,
+        "abstainRate": 0.0357,
+        "precision": 0.9259
+      }
+    },
+    "naive_llm": {
+      "REVENUE": {
+        "n": 30,
+        "correct": 22,
+        "wrong": 8,
+        "abstain": 0,
+        "accuracy": 0.7333,
+        "wrongRate": 0.2667,
+        "abstainRate": 0,
+        "precision": 0.7333
+      },
+      "EPS_GAAP_DILUTED": {
+        "n": 28,
+        "correct": 27,
+        "wrong": 1,
+        "abstain": 0,
+        "accuracy": 0.9643,
+        "wrongRate": 0.0357,
+        "abstainRate": 0,
+        "precision": 0.9643
+      }
+    },
+    "regex": {
+      "REVENUE": {
+        "n": 30,
+        "correct": 8,
+        "wrong": 8,
+        "abstain": 14,
+        "accuracy": 0.2667,
+        "wrongRate": 0.2667,
+        "abstainRate": 0.4667,
+        "precision": 0.5
+      },
+      "EPS_GAAP_DILUTED": {
+        "n": 28,
+        "correct": 23,
+        "wrong": 5,
+        "abstain": 0,
+        "accuracy": 0.8214,
+        "wrongRate": 0.1786,
+        "abstainRate": 0,
+        "precision": 0.8214
+      }
+    }
+  }
+}
