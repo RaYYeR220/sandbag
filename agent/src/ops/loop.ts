@@ -11,6 +11,7 @@ import {
 import { clients } from "../chain/clients.ts";
 import { setMutableCacheTtl } from "../edgar/http.ts";
 import { resolveEarnings } from "../resolver.ts";
+import { resolveForPeriod } from "./period.ts";
 import { METRICS, type MetricKey, type ResolutionRecord } from "../types.ts";
 import { buildEvidence, evidenceFromUri, evidenceToChain } from "./evidence.ts";
 
@@ -125,7 +126,7 @@ async function handleEvent(ctx: Ctx, eventId: bigint, markets: { id: bigint; met
 
   // ---- after close, no live assertion: read the filing and assert
   if (live === 0n) {
-    const res = await resolveEarnings({ ticker: spec.event.ticker, fiscalPeriod: spec.event.fiscalPeriod }).catch((err) => {
+    const res = await resolveForPeriod(spec.event.ticker, spec.event.fiscalPeriod).catch((err) => {
       log("INFO", "no qualifying release yet", { ...tag, reason: String(err?.message ?? err).slice(0, 120) });
       return null;
     });
@@ -171,7 +172,7 @@ async function handleEvent(ctx: Ctx, eventId: bigint, markets: { id: bigint; met
     // assertion leaves out nothing the filing reports for these markets, dispute (inside the window) or escalate
     // to a human. We never settle a third-party assertion we could not verify.
     const theirs = evidenceFromUri(a.evidenceURI);
-    const res = await resolveEarnings({ ticker: spec.event.ticker, fiscalPeriod: spec.event.fiscalPeriod }).catch(() => null);
+    const res = await resolveForPeriod(spec.event.ticker, spec.event.fiscalPeriod).catch(() => null);
     const readable = !!res && res.record.status !== "MISSING" && filedAfterCreation(ctx.c.chain.id, res.filing.acceptanceDateTime, e.createdAt);
     if (!readable) {
       return log("NEEDS_HUMAN", "cannot verify a third-party assertion against the filing; not settling it", { ...tag, assertionId: live.toString() });

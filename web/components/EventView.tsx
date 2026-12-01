@@ -262,7 +262,6 @@ function Resolution({ data, now, challengeWindow }: { data: EventDetail; now: nu
           </li>
         ))}
       </ol>
-      {last && <Evidence uri={last.evidenceURI} hash={last.evidenceHash} />}
       {last?.state === "PENDING" && (
         <div className="mt-4 flex gap-2">
           {now < last.assertedAt + challengeWindow ? (
@@ -277,6 +276,7 @@ function Resolution({ data, now, challengeWindow }: { data: EventDetail; now: nu
         </div>
       )}
       {msg && <p className="mt-2 text-xs text-ink-3">{msg}</p>}
+      {last && <Evidence uri={last.evidenceURI} hash={last.evidenceHash} />}
       {markets.length > 0 && (
         <p className="mt-3 text-xs text-ink-3">
           Court{" "}
