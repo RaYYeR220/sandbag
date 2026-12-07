@@ -4,13 +4,13 @@ export const deployments = {
   "84532": {
     "bondToken": "0x036CbD53842c5426634e7929541eC2318f3dCF7e",
     "chainId": 84532,
-    "collateral": "0x1E02b29bFeBb93727e8CA1E6AE922746ed6DEC65",
-    "court": "0x2dC76612F1C9192A12975087E480bd8252024594",
+    "collateral": "0xdd4EBBAB56622fDBA539d4437F34Fc823cEF5B32",
+    "court": "0x2BD5cAca611a180408b15DE79796147779388E44",
     "guardian": "0x84C30a4118B779B643C72F2FF59321E48e653769",
-    "hub": "0xb40A7d352b043c001Bdc00EDaa9D30162bb99105",
+    "hub": "0x14BFb679c7199B1f3acd8E9940589333DB1586E0",
     "owner": "0x33E7aa6638393fD73528816d17C50eDce4469a35",
-    "registry": "0x7d474B7c7f3b5a9850dc8AF2D8abB8ec7463cCF0",
-    "startBlock": 68728014,
+    "registry": "0x010F4c84002d54ECd4aFe99634E902A43384A96D",
+    "startBlock": 68786423,
     "umaOptimisticOracleV3": "0x0F7fC5E6482f096380db6158f978167b57388deE"
   }
 } as const;
