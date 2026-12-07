@@ -293,8 +293,9 @@ export function HeroStage({ sc }: { sc: HeroScenario }) {
     // strings from the onchain spec are escaped before they go near innerHTML
     const esc = (s: string) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
     const company = sc.company;
-    const guideHtml = sc.guideLabel ? `<span class="s">, ${esc(company)} guided</span> <b>${esc(sc.guideLabel)}</b>` : "";
-    const guideHtmlDot = sc.guideLabel ? ` <span class="s">· ${esc(company)} guided</span> <b>${esc(sc.guideLabel)}</b>` : "";
+    // the guidance clause is dropped on phones (the stake on the pile still carries it)
+    const guideHtml = sc.guideLabel ? `<span class="lgm"><span class="s">, ${esc(company)} guided</span> <b>${esc(sc.guideLabel)}</b></span>` : "";
+    const guideHtmlDot = sc.guideLabel ? `<span class="lgm"> <span class="s">· ${esc(company)} guided</span> <b>${esc(sc.guideLabel)}</b></span>` : "";
 
     function frame(t: number, dt: number) {
       const enter = cycle === 0 ? ease(clamp(t / 1.1)) : 1;
@@ -438,7 +439,7 @@ export function HeroStage({ sc }: { sc: HeroScenario }) {
           if (sc.real) {
             setMeta(
               `<span class="s">trades so far</span> ${tradesDone} <span class="s">· volume</span> ${usdS(volDone)}${
-                sc.closeLabel ? ` <span class="s">· closes</span> ${esc(sc.closeLabel)}` : ""
+                sc.closeLabel ? `<span class="lgm"> <span class="s">· closes</span> ${esc(sc.closeLabel)}</span>` : ""
               }`,
             );
           } else {
@@ -682,7 +683,10 @@ export function HeroStage({ sc }: { sc: HeroScenario }) {
           <span className="label capt">
             {sc.capLive} · {sc.company} {sc.period} revenue
           </span>
-          <span className="tag">{sc.tag}</span>
+          <span className="tag">
+            <span className="tag-l">{sc.tag}</span>
+            <span className="tag-s">{sc.tagShort}</span>
+          </span>
         </div>
         <div className="rnum" aria-live="off" />
         <div className="meta" />

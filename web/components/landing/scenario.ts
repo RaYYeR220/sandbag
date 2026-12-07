@@ -35,6 +35,8 @@ export interface HeroScenario {
   saidLabel: string;
   /** chip next to the caption: "Demo", "Testnet replay" */
   tag: string;
+  /** the same, for phones */
+  tagShort: string;
   /** right-hand floor text */
   legend: string;
   grainNote: string | null;
@@ -70,6 +72,7 @@ export const DEMO_HERO: HeroScenario = {
   capLive: "The crowd's number",
   saidLabel: "the crowd said",
   tag: "Demo",
+  tagShort: "Demo",
   legend: "illustrative ORCL ladder, replayed",
   grainNote: "each grain ≈ $1 bet",
   readersAgree: true,

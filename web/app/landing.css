@@ -121,6 +121,9 @@
   font-family: var(--sb-text);
   letter-spacing: -0.005em;
 }
+.lp .tag-s {
+  display: none;
+}
 .lp .meta b {
   font-weight: 500;
   color: var(--sb-ink);
@@ -1250,8 +1253,13 @@
   .lp .steps li + li::before {
     display: none;
   }
-  .lp .stake .lg {
+  .lp .stake .lg,
+  .lp .meta .lgm,
+  .lp .readout .tag-l {
     display: none;
+  }
+  .lp .readout .tag-s {
+    display: inline;
   }
   .lp section.sec {
     padding: 80px 0;

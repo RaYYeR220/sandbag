@@ -308,6 +308,7 @@ export async function loadLanding(now = Math.floor(Date.now() / 1000)): Promise<
       capLive: crowd ? "The crowd's number" : "Opening ladder",
       saidLabel: crowd ? "the crowd said" : "the ladder opened at",
       tag: replay ? "Testnet replay" : "Testnet",
+      tagShort: replay ? "Replay" : "Testnet",
       legend: replay ? `${d.event.ticker}'s real 8-K, replayed on Base Sepolia` : `settled on Base Sepolia from ${d.event.ticker}'s 8-K`,
       grainNote: null,
       readersAgree: readers.every((r) => r.agrees),
