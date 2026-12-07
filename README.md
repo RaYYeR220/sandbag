@@ -7,9 +7,10 @@ Companies sandbag: they guide low, then beat. Of 10 companies (one recent report
 the top of their own revenue guidance** and 9 beat its midpoint ([data](web/lib/data/)). The guidance is not the
 number. Sandbag prices the real one.
 
-- Testnet demo, no wallet funds needed: https://sandbag-testnet.vercel.app (Base Sepolia; "Replay a print" settles a
-  past release in about 7 minutes)
-- Base mainnet: https://sandbag-markets.vercel.app (in progress)
+- **Live on Base mainnet:** https://sandbag-markets.vercel.app (USDC markets on GME, LULU, CHWY, AVGO, ADBE and PL
+  for their December reports)
+- **Testnet demo:** https://sandbag-testnet.vercel.app ("Replay a print" opens a market on an already-filed release,
+  and the resolver settles it from the real 8-K in about 7 minutes; watching needs no wallet)
 
 ## How it works
 
@@ -42,14 +43,17 @@ EPS, answer key from the later 10-Q/10-K XBRL):
 
 Details, traps and the holdout caveat: [agent/eval/results/README.md](agent/eval/results/README.md).
 
-## Contracts (Base Sepolia)
+## Contracts
 
-| Contract | Address |
-|---|---|
-| EventRegistry | `0x5510eDE0d0047987D608D0192343c46FeFB88498` |
-| SandbagHub | `0xEA4201251AdA882f05447667ebE5AAe025a0A334` |
-| ResolutionCourt | `0xd59644c7C5D57D58eE54bEbF00769E852C3D6Db2` |
-| TestUSD (testnet collateral) | `0xb25503E5D8708D3612C8880c6C1B7246c58AC909` |
+| Contract | Base mainnet (verified on Sourcify) | Base Sepolia |
+|---|---|---|
+| EventRegistry | [`0x1E02b29bFeBb93727e8CA1E6AE922746ed6DEC65`](https://basescan.org/address/0x1E02b29bFeBb93727e8CA1E6AE922746ed6DEC65) | `0x5510eDE0d0047987D608D0192343c46FeFB88498` |
+| SandbagHub | [`0x7d474B7c7f3b5a9850dc8AF2D8abB8ec7463cCF0`](https://basescan.org/address/0x7d474B7c7f3b5a9850dc8AF2D8abB8ec7463cCF0) | `0xEA4201251AdA882f05447667ebE5AAe025a0A334` |
+| ResolutionCourt | [`0xb40A7d352b043c001Bdc00EDaa9D30162bb99105`](https://basescan.org/address/0xb40A7d352b043c001Bdc00EDaa9D30162bb99105) | `0xd59644c7C5D57D58eE54bEbF00769E852C3D6Db2` |
+| Collateral | USDC `0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913` | TestUSD `0xb25503E5D8708D3612C8880c6C1B7246c58AC909` |
+
+Mainnet court: 1 USDC bond, 1 h challenge window, 2 h to escalate, 2 h UMA liveness. Testnet court: no bond and
+minute-scale windows, so a dispute can be tried end to end.
 
 Escalations go to UMA OOv3 (`0x0F7fC5E6482f096380db6158f978167b57388deE` on Sepolia, identifier `ASSERT_TRUTH`;
 `0x2aBf1Bd76655de80eDB3086114315Eec75AF500c` on Base, identifier `ASSERT_TRUTH2`, 500 USDC minimum bond).
