@@ -4,6 +4,7 @@ import { Doto, Inter, Inter_Tight, Roboto_Mono } from "next/font/google";
 import { Providers } from "./providers";
 import { SiteNav } from "@/components/SiteNav";
 import { SiteFooter } from "@/components/SiteFooter";
+import { IS_TESTNET, NET_LABEL } from "@/lib/config";
 import "./globals.css";
 
 const interTight = Inter_Tight({ subsets: ["latin"], variable: "--font-inter-tight", display: "swap" });
@@ -13,8 +14,7 @@ const doto = Doto({ subsets: ["latin"], axes: ["ROND"], variable: "--font-doto",
 
 export const metadata: Metadata = {
   title: "Sandbag · earnings markets for tokenized stocks",
-  description:
-    "Bet $1 on the number a company will print. Prediction markets on company earnings for tokenized stocks on Base, settled from the SEC 8-K. Base Sepolia testnet.",
+  description: `Bet $1 on the number a company will print. Prediction markets on company earnings for tokenized stocks on Base, settled from the SEC 8-K. ${IS_TESTNET ? `${NET_LABEL}.` : "Live on Base, in USDC."}`,
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {

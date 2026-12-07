@@ -1,6 +1,6 @@
 import { formatFigure, fromScaled, impliedDistribution, metricName, verifySpec, type EventSpec } from "@sandbag/sdk";
-import type { EventDetail, EventListItem, MarketRow } from "./api";
-import { INDEXER_URL } from "./config";
+import type { EventDetail, EventListItem, MarketRow, ValueRow } from "./api";
+import { CHAIN_ID, DEMO_CHAIN_ID, DEMO_INDEXER_URL, DEMO_URL, INDEXER_URL, IS_TESTNET, type ChainId } from "./config";
 import { companyName, periodLabel } from "./companies";
 import { decodeEvidence, evidenceMatches, parseEvidence, secLink } from "./evidence";
 import { REPLAYS } from "./replays";
@@ -9,12 +9,27 @@ import type { HeroScenario, HeroTrade } from "@/components/landing/scenario";
 /**
  * Server-side data for the landing page. Every read is cached for 30s and fails soft: if the indexer is down the
  * page falls back to the design's static content, tagged DEMO.
+ *
+ * On mainnet, until a market of its own has settled, the settlement showcase (hero replay + evidence card) is taken
+ * from the testnet demo's indexer instead, labelled as testnet and linked to the testnet site and explorer.
  */
 export const LANDING_REVALIDATE = 30;
 
-async function getJSON<T>(path: string): Promise<T | null> {
+/** Where a settlement was read from: this build's own indexer, or the testnet demo's. */
+interface Source {
+  indexer: string;
+  chainId: ChainId;
+  /** origin for event links; "" = this site */
+  site: string;
+  /** read from the testnet demo by a build on another chain */
+  fromDemo: boolean;
+}
+const OWN: Source = { indexer: INDEXER_URL, chainId: CHAIN_ID, site: "", fromDemo: false };
+const DEMO: Source = { indexer: DEMO_INDEXER_URL, chainId: DEMO_CHAIN_ID, site: DEMO_URL, fromDemo: true };
+
+async function getJSON<T>(base: string, path: string): Promise<T | null> {
   try {
-    const res = await fetch(`${INDEXER_URL}${path}`, {
+    const res = await fetch(`${base}${path}`, {
       next: { revalidate: LANDING_REVALIDATE },
       signal: AbortSignal.timeout(6000),
     } as RequestInit);
@@ -103,6 +118,14 @@ export interface LadderPreview {
 
 export interface FeaturedSettlement {
   eventId: string;
+  /** the event's page: on this site, or on the testnet demo when `fromDemo` */
+  href: string;
+  /** the chain it settled on (for explorer links) */
+  chainId: ChainId;
+  /** settled on Base Sepolia */
+  testnet: boolean;
+  /** taken from the testnet demo because this (mainnet) build has no settlement of its own yet */
+  fromDemo: boolean;
   ticker: string;
   company: string;
   symbol: string;
@@ -158,16 +181,35 @@ function findMark(quote: string, usd: number): { mark: string; unit: string | nu
   return null;
 }
 
-export async function loadLanding(now = Math.floor(Date.now() / 1000)): Promise<LandingData> {
-  const empty: LandingData = { live: false, nextPrints: null, ladder: null, featured: null, hero: null, agentExample: null };
-  const list = await getJSON<EventListItem[]>("/events");
-  if (!list || !Array.isArray(list)) return empty;
+type WithSpec = { d: EventDetail; spec: EventSpec | null };
+const hasRevenue = (values: ValueRow[]) => values.some((v) => metricName(v.metric) === "REVENUE");
 
-  const recent = [...list].sort((a, b) => Number(b.id) - Number(a.id)).slice(0, 24);
-  const details = (await Promise.all(recent.map((e) => getJSON<EventDetail>(`/events/${e.id}`)))).filter(
+/** The latest events on one indexer (those `keep` accepts), with their verified specs; null if the indexer is unreachable. */
+async function loadEvents(src: Source, keep: (e: EventListItem) => boolean = () => true): Promise<WithSpec[] | null> {
+  const list = await getJSON<EventListItem[]>(src.indexer, "/events");
+  if (!list || !Array.isArray(list)) return null;
+  const recent = list
+    .filter(keep)
+    .sort((a, b) => Number(b.id) - Number(a.id))
+    .slice(0, 24);
+  const details = (await Promise.all(recent.map((e) => getJSON<EventDetail>(src.indexer, `/events/${e.id}`)))).filter(
     (d): d is EventDetail => !!d && !!d.event,
   );
-  const withSpec = details.map((d) => ({ d, spec: readSpec(d.event) }));
+  return details.map((d) => ({ d, spec: readSpec(d.event) }));
+}
+
+export async function loadLanding(now = Math.floor(Date.now() / 1000)): Promise<LandingData> {
+  const own = await loadEvents(OWN);
+  let shown = own ? pickSettlement(own, OWN) : null;
+  // mainnet with nothing settled yet (or its indexer down): showcase the testnet demo's latest settlement, labelled as such
+  if (!shown && !IS_TESTNET) {
+    const demo = await loadEvents(DEMO, (e) => e.status === "SETTLED" && hasRevenue(e.values));
+    shown = demo ? pickSettlement(demo, DEMO) : null;
+  }
+  const featured = shown?.featured ?? null;
+  const hero = shown?.hero ?? null;
+  if (!own) return { live: false, nextPrints: null, ladder: null, featured, hero, agentExample: null };
+  const withSpec = own;
 
   /* next prints: open, real (not a replay), soonest first */
   const open = withSpec
@@ -206,16 +248,19 @@ export async function loadLanding(now = Math.floor(Date.now() / 1000)): Promise<
     }
   }
 
-  /* featured settlement: most recent SETTLED event with a revenue print and readable evidence; prefer one with guidance */
+  return { live: true, nextPrints, ladder, featured, hero, agentExample };
+}
+
+/** The settlement to showcase: the most recent SETTLED event with a revenue print and readable evidence; prefer one with guidance. */
+function pickSettlement(withSpec: WithSpec[], src: Source): { featured: FeaturedSettlement; hero: HeroScenario } | null {
   const settled = withSpec
-    .filter(({ d }) => d.event.status === "SETTLED" && d.values.some((v) => metricName(v.metric) === "REVENUE"))
+    .filter(({ d }) => d.event.status === "SETTLED" && hasRevenue(d.values))
     .sort((a, b) => (b.d.event.settledAt ?? 0) - (a.d.event.settledAt ?? 0));
   const scored = settled
     .map((x) => ({ ...x, guide: guidanceFromSpec(x.spec, x.d.event.ticker, x.d.event.fiscalPeriod) }))
     .sort((a, b) => Number(!!b.guide) - Number(!!a.guide));
+  const testnet = src.chainId === 84532;
 
-  let featured: FeaturedSettlement | null = null;
-  let hero: HeroScenario | null = null;
   for (const { d, spec, guide } of scored) {
     const assertion = [...d.assertions].reverse().find((a) => a.state === "ACCEPTED") ?? d.assertions.at(-1);
     if (!assertion) continue;
@@ -241,8 +286,13 @@ export async function loadLanding(now = Math.floor(Date.now() / 1000)): Promise<
     const company = companyName(d.event.ticker, spec?.event.company);
     const symbol = spec?.event.stock.symbol ?? `${d.event.ticker}c`;
     const replay = isReplay(spec);
-    featured = {
+    const href = `${src.site}/e/${d.event.id}`;
+    const featured: FeaturedSettlement = {
       eventId: d.event.id,
+      href,
+      chainId: src.chainId,
+      testnet,
+      fromDemo: src.fromDemo,
       ticker: d.event.ticker,
       company,
       symbol,
@@ -288,7 +338,7 @@ export async function loadLanding(now = Math.floor(Date.now() / 1000)): Promise<
       .filter((t) => t.idx >= 0)
       .slice(-15);
     const crowd = coherent && traded;
-    hero = {
+    const hero: HeroScenario = {
       real: true,
       eventId: d.event.id,
       ticker: d.event.ticker,
@@ -307,17 +357,21 @@ export async function loadLanding(now = Math.floor(Date.now() / 1000)): Promise<
       claimIdx,
       capLive: crowd ? "The crowd's number" : "Opening ladder",
       saidLabel: crowd ? "the crowd said" : "the ladder opened at",
-      tag: replay ? "Testnet replay" : "Testnet",
-      tagShort: replay ? "Replay" : "Testnet",
-      legend: replay ? `${d.event.ticker}'s real 8-K, replayed on Base Sepolia` : `settled on Base Sepolia from ${d.event.ticker}'s 8-K`,
+      // on the mainnet build a testnet settlement must never read as a live one: no bare "Replay" chip there
+      tag: !testnet ? "Settled on Base" : replay ? "Testnet replay" : "Testnet",
+      tagShort: !testnet ? "Base" : replay && !src.fromDemo ? "Replay" : "Testnet",
+      legend: !testnet
+        ? `settled on Base from ${d.event.ticker}'s 8-K`
+        : replay
+          ? `${d.event.ticker}'s real 8-K, replayed on Base Sepolia`
+          : `settled on Base Sepolia from ${d.event.ticker}'s 8-K`,
       grainNote: null,
       readersAgree: readers.every((r) => r.agrees),
       closeLabel: shortUtc(d.event.closeTime),
-      href: `/e/${d.event.id}`,
-      aria: `The ladder's implied distribution of ${company}'s ${periodLabel(d.event.fiscalPeriod)} revenue, drawn as a pile of blue pixels, then cut at the reported figure ${printLabel(printUsd)} from the SEC 8-K. ${replay ? "Testnet replay of a real filing." : "Base Sepolia testnet."} Move across the pile to read a strike's price.`,
+      href,
+      aria: `The ladder's implied distribution of ${company}'s ${periodLabel(d.event.fiscalPeriod)} revenue, drawn as a pile of blue pixels, then cut at the reported figure ${printLabel(printUsd)} from the SEC 8-K. ${!testnet ? "Settled on Base." : replay ? "Testnet replay of a real filing." : "Base Sepolia testnet."} Move across the pile to read a strike's price.`,
     };
-    break;
+    return { featured, hero };
   }
-
-  return { live: true, nextPrints, ladder, featured, hero, agentExample };
+  return null;
 }

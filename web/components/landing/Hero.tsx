@@ -3,6 +3,7 @@
 import { useEffect, useRef } from "react";
 import type { HeroScenario } from "./scenario";
 import { BAYER, clamp, hash, makePile, smooth } from "./pile";
+import { IS_TESTNET, NET_LABEL } from "@/lib/config";
 
 export const SETTLE_EVENT = "sandbag:settle";
 
@@ -709,7 +710,7 @@ export function HeroStage({ sc }: { sc: HeroScenario }) {
           <p className="proof">
             <i />
             <span>
-              <b>Base Sepolia testnet</b> · terms stored onchain before trading · settled from the SEC 8-K
+              <b>{IS_TESTNET ? NET_LABEL : "Live on Base"}</b> · terms stored onchain before trading · settled from the SEC 8-K
             </span>
           </p>
           <p className="legend">

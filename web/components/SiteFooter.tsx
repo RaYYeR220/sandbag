@@ -1,9 +1,8 @@
 import Link from "next/link";
 import { BrandMark } from "./BrandMark";
-import { addresses, addressUrl, CHAIN_ID } from "@/lib/config";
+import { addresses, addressUrl, IS_TESTNET, NET_LABEL } from "@/lib/config";
 
 export function SiteFooter() {
-  const net = CHAIN_ID === 8453 ? "Base" : "Base Sepolia testnet";
   return (
     <footer className="site-foot">
       <div className="wrap">
@@ -50,7 +49,8 @@ export function SiteFooter() {
         </div>
         <div className="legal">
           <p>
-            <b>{net}.</b> {CHAIN_ID === 8453 ? "" : "Test funds only. "}Not available to US persons. Not investment advice.
+            <b>{IS_TESTNET ? `${NET_LABEL}.` : "Live on Base."}</b> {IS_TESTNET ? "Test funds only. " : "Bets are real USDC. "}Not
+            available to US persons. Not investment advice.
           </p>
           <p>Sandbag is an independent project built on Base; not affiliated with or endorsed by Base or Coinbase.</p>
         </div>

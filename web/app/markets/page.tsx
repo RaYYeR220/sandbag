@@ -2,7 +2,7 @@ import Link from "next/link";
 import { api, type EventListItem } from "@/lib/api";
 import { cents, prob, strikeLabel, usd, utc } from "@/lib/format";
 import { IS_TESTNET } from "@/lib/config";
-import { ReplayButton } from "@/components/ReplayButton";
+import { ReplayButton, TestnetDemoCard } from "@/components/ReplayButton";
 import { PageHead, PixelBar, Result } from "@/components/ui";
 
 export const dynamic = "force-dynamic";
@@ -26,7 +26,7 @@ export default async function MarketsPage() {
         title="Every print, as a ladder."
         lead="One event per earnings release. Each line pays $1 if the reported figure clears it. Trading closes before the report."
       />
-      {IS_TESTNET && <ReplayButton />}
+      {IS_TESTNET ? <ReplayButton /> : <TestnetDemoCard />}
       <Group title="Open for trading" events={upcoming} now={now} />
       <Group title="Waiting for the filing" events={awaiting} now={now} />
       <Group title="Settled" events={settled} now={now} />

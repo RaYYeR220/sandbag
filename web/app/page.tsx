@@ -4,11 +4,19 @@ import { Countdown, Dune, Reveal, SettleLink } from "@/components/landing/bits";
 import { DEMO_HERO } from "@/components/landing/scenario";
 import { proofCounts, proofRows } from "@/lib/facts";
 import { loadLanding, shortUtc, type FeaturedSettlement, type LandingData } from "@/lib/landing";
-import { INDEXER_URL, txUrl } from "@/lib/config";
+import { GAS_SPONSORED, INDEXER_URL, IS_TESTNET, NET_LABEL, NET_SHORT, txUrl } from "@/lib/config";
 import "./landing.css";
 
 // Indexer reads are cached for 30s; the page re-renders at most that often.
 export const revalidate = 30;
+
+// closing band one-liner; "no gas" only when the paymaster is on
+const CLOSE_FACTS = [IS_TESTNET ? NET_LABEL : "Live on Base", !IS_TESTNET && "real USDC", "passkey wallet", GAS_SPONSORED && "no gas"]
+  .filter(Boolean)
+  .join(" · ");
+const HOW_LEAD = IS_TESTNET
+  ? `$1 bets, a passkey wallet${GAS_SPONSORED ? " and no gas" : ""}.`
+  : `$1 bets in real USDC${GAS_SPONSORED ? ", a passkey wallet and no gas" : " and a passkey wallet"}.`;
 
 const Arrow = () => (
   <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden="true">
@@ -57,7 +65,7 @@ export default async function Home() {
       <section className="close" aria-label="Get started">
         <div className="wrap">
           <h2>Bet $1 on the next print.</h2>
-          <p>Base Sepolia testnet · passkey wallet · no gas</p>
+          <p>{CLOSE_FACTS}</p>
           <div className="ctas">
             <Link className="btn w" href="/markets">
               Open app
@@ -122,14 +130,14 @@ function How({ data }: { data: LandingData }) {
             </h2>
           </div>
           <p className="lead" style={{ maxWidth: 420 }}>
-            $1 bets, a passkey wallet and no gas. Every market&apos;s terms are stored onchain before the first trade.
+            {HOW_LEAD} Every market&apos;s terms are stored onchain before the first trade.
           </p>
         </div>
         <div className="how">
           <article className="card">
             <div className="illus">
               {lad ? (
-                <Link href={`/e/${lad.id}`} className="tag" title="Live prices on Base Sepolia">
+                <Link href={`/e/${lad.id}`} className="tag" title={`Live prices on ${NET_SHORT}`}>
                   {lad.ticker} · live
                 </Link>
               ) : (
@@ -171,8 +179,8 @@ function How({ data }: { data: LandingData }) {
           <article className="card">
             <div className="illus">
               {f ? (
-                <Link href={`/e/${f.eventId}`} className="tag" title="The evidence posted onchain">
-                  {f.ticker} · {f.replay ? "replay" : "testnet"}
+                <Link href={f.href} className="tag" title={`The evidence posted onchain${f.testnet ? " (Base Sepolia)" : ""}`}>
+                  {f.ticker} · {!f.testnet ? "settled" : f.replay ? (f.fromDemo ? "testnet replay" : "replay") : "testnet"}
                 </Link>
               ) : (
                 <span className="tag">Demo</span>
@@ -335,7 +343,7 @@ function Quote({ f }: { f: FeaturedSettlement }) {
 
 function EvidenceCard({ f }: { f: FeaturedSettlement }) {
   const agree = f.readers.filter((r) => r.agrees).length;
-  const label = f.replay ? "Testnet replay" : "Base Sepolia";
+  const label = !f.testnet ? "Base" : f.replay ? "Testnet replay" : "Base Sepolia";
   return (
     <article className="card ev" aria-label={`Settlement evidence for ${f.company} ${f.period} revenue`}>
       <div className="top">
@@ -349,7 +357,7 @@ function EvidenceCard({ f }: { f: FeaturedSettlement }) {
           </div>
         </div>
         <div style={{ display: "flex", gap: 12, alignItems: "center" }}>
-          <Link className="state" href={`/e/${f.eventId}`}>
+          <Link className="state" href={f.href}>
             <i />
             Settled {f.won ? "YES" : "NO"}
           </Link>
@@ -422,11 +430,11 @@ function EvidenceCard({ f }: { f: FeaturedSettlement }) {
               ? "No dispute. "
               : "Window open after the answer is posted. A challenge escalates to UMA."}
           {!f.disputed && f.windowMin && f.finalizedTx && (
-            <a className="ul" href={txUrl(f.finalizedTx)} target="_blank" rel="noreferrer">
+            <a className="ul" href={txUrl(f.finalizedTx, f.chainId)} target="_blank" rel="noreferrer">
               Finalized onchain
             </a>
           )}
-          {!f.disputed && f.windowMin ? ` ${f.windowMin} min after the answer was posted (testnet window).` : ""}
+          {!f.disputed && f.windowMin ? ` ${f.windowMin} min after the answer was posted${f.testnet ? " (testnet window)" : ""}.` : ""}
         </span>
       </div>
       <div className="evr">
@@ -612,7 +620,7 @@ function Markets({ data }: { data: LandingData }) {
             <p className="lead">
               Earnings this month for tokenized stocks on Base.{" "}
               <span className="tag" style={{ verticalAlign: 3 }}>
-                {live ? "Live · Base Sepolia" : "Demo"}
+                {live ? `Live · ${NET_SHORT}` : "Demo"}
               </span>
             </p>
           </div>
@@ -694,7 +702,8 @@ function Markets({ data }: { data: LandingData }) {
 
 function Agents({ data }: { data: LandingData }) {
   const ex = data.agentExample;
-  const ev = data.featured;
+  // the example must be readable at the indexer printed below, so not one borrowed from the testnet demo
+  const ev = data.featured && !data.featured.fromDemo ? data.featured : null;
   return (
     <section className="sec" id="agents">
       <div className="wrap agrid">
