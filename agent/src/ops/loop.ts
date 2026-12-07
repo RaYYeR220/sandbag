@@ -252,6 +252,12 @@ export async function pass() {
       log("ERROR", "pass failed for event", { eventId: id.toString(), error: String((err as Error)?.message ?? err).slice(0, 300) });
     }
   }
+  // Bonds are credited by the court, not pushed: take them back so the next assertion can be bonded.
+  const owed = await c.publicClient.readContract({ address: c.deployment.court, abi: resolutionCourtAbi, functionName: "bondsOwed", args: [c.account.address] });
+  if (owed > 0n) {
+    const h = await send(ctx, { address: c.deployment.court, abi: resolutionCourtAbi, functionName: "withdrawBonds", args: [c.account.address], account: c.account, chain: c.chain });
+    log("ACT", "withdrew settled bonds", { amount: owed.toString(), tx: h });
+  }
 }
 
 async function main() {

@@ -1,0 +1,68 @@
+{
+  "version": 1,
+  "event": {
+    "ticker": "PL",
+    "company": "Planet Labs PBC",
+    "cik": "0001836833",
+    "fiscalPeriod": "FY2027Q3",
+    "periodEnd": "2026-10-30",
+    "stock": {
+      "chainId": 8453,
+      "address": "0xB200000000000000000000cB6B2f4e33f0471556",
+      "symbol": "PLc"
+    }
+  },
+  "schedule": {
+    "closeTime": "2026-12-10T20:00:00.000Z",
+    "expectedReportTime": "2026-12-10T21:05:00.000Z",
+    "deadline": "2026-12-13T21:05:00.000Z",
+    "maxDeadline": "2026-12-24T21:05:00.000Z"
+  },
+  "source": {
+    "primary": "SEC EDGAR, Form 8-K Item 2.02 (Results of Operations and Financial Condition), Exhibit 99.1 earnings release filed by CIK 1836833",
+    "rule": "The first Item 2.02 8-K accepted by EDGAR after this event was created that reports the fiscal quarter FY2027Q3; figures are taken from its condensed consolidated statement of operations for the three months ended in that quarter.",
+    "fallback": "If the release omits a statement of operations, the Form 10-Q (or 10-K) for FY2027Q3."
+  },
+  "metrics": [
+    {
+      "id": "REVENUE",
+      "definition": "Total revenue (or total net revenue / net sales, as labelled by the company) for the three months of fiscal FY2027Q3, GAAP, in US dollars, as presented in the statement of operations.",
+      "unit": "USD"
+    }
+  ],
+  "markets": [
+    {
+      "metric": "REVENUE",
+      "comparator": ">=",
+      "threshold": "103000000",
+      "label": "Revenue ≥ $103M",
+      "basis": "midpoint of the company's own guidance range; source: PL earnings release, 8-K 0001193125-26-381874 (2026-09-03): \"For the third quarter of fiscal year 2027, ending October 31, 2026, Planet expects revenue to be in the range of approximately $101 million to $105 million.\"",
+      "openingProbability": 0.88
+    },
+    {
+      "metric": "REVENUE",
+      "comparator": ">=",
+      "threshold": "105000000",
+      "label": "Revenue ≥ $105M",
+      "basis": "top of the company's own guidance range; source: PL earnings release, 8-K 0001193125-26-381874 (2026-09-03): \"For the third quarter of fiscal year 2027, ending October 31, 2026, Planet expects revenue to be in the range of approximately $101 million to $105 million.\"",
+      "openingProbability": 0.75
+    },
+    {
+      "metric": "REVENUE",
+      "comparator": ">=",
+      "threshold": "107000000",
+      "label": "Revenue ≥ $107M",
+      "basis": "2% above the top of the company's own range; source: PL earnings release, 8-K 0001193125-26-381874 (2026-09-03): \"For the third quarter of fiscal year 2027, ending October 31, 2026, Planet expects revenue to be in the range of approximately $101 million to $105 million.\"",
+      "openingProbability": 0.4
+    }
+  ],
+  "rules": {
+    "missingMetric": "A market whose figure does not appear in the qualifying release resolves INVALID: every YES and NO position redeems at $0.50.",
+    "delay": "If no qualifying release is filed by the deadline, the curator may push the deadline back, with a public reason, but never past maxDeadline. If none is filed by then, anyone can void the event and every position redeems at $0.50.",
+    "dispute": "The Sandbag resolver asserts every listed figure to the court with an evidence bundle and a bond. Anyone can dispute within the challenge window by matching the bond, and anyone can then escalate to UMA's Optimistic Oracle V3 claiming the figures are not what the release reports; if UMA agrees, the assertion is rejected and nothing settles until a correct one is posted. An event not settled by its deadline is voided and every position redeems at 0.50.",
+    "invalid": "Trading closes before the scheduled release. If the company files early, trading is closed at once."
+  },
+  "notes": [
+    "Strikes and opening prices drafted from PL earnings release, 8-K 0001193125-26-381874 (2026-09-03)."
+  ]
+}
