@@ -11,7 +11,7 @@ import {
 } from "@sandbag/sdk";
 import { clients } from "../chain/clients.ts";
 import { setMutableCacheTtl } from "../edgar/http.ts";
-import { resolveEarnings } from "../resolver.ts";
+import { earningsFilings, getSubmissions, lookupCik } from "../edgar/client.ts";
 import { resolveForPeriod } from "./period.ts";
 import { METRICS, type MetricKey, type ResolutionRecord } from "../types.ts";
 import { buildEvidence, evidenceToChain } from "./evidence.ts";
@@ -138,8 +138,13 @@ async function handleEvent(ctx: Ctx, eventId: bigint, markets: { id: bigint; met
   // ---- before close: early-filing guard
   if (ctx.now < e.closeTime) {
     if (ctx.now + BigInt(WATCH_BEFORE_REPORT) < e.expectedReportTime) return;
-    const res = await resolveEarnings({ ticker: spec.event.ticker, fiscalPeriod: spec.event.fiscalPeriod, llm: false }).catch(() => null);
-    if (res && res.record.status !== "MISSING" && process.env.ALLOW_PAST_FILINGS !== "1" && filedAfterCreation(ctx.c.chain.id, res.filing.acceptanceDateTime, e.createdAt)) {
+    // Any earnings 8-K (Item 2.02) accepted after the terms were frozen means the number is public: stop trading,
+    // whether or not the readers can parse it yet.
+    if (process.env.ALLOW_PAST_FILINGS === "1" && ctx.c.chain.id !== 8453) return;
+    const company = await lookupCik(spec.event.ticker).catch(() => null);
+    const latest = company ? earningsFilings(await getSubmissions(company.cik)).at(0) : undefined;
+    if (latest && filedAfterCreation(ctx.c.chain.id, latest.acceptanceDateTime, e.createdAt)) {
+      const res = { filing: latest };
       const h = await send(ctx, {
         address: deployment.registry,
         abi: eventRegistryAbi,
@@ -155,11 +160,20 @@ async function handleEvent(ctx: Ctx, eventId: bigint, markets: { id: bigint; met
 
   // ---- after close, no live assertion: read the filing and assert
   if (live === 0n) {
-    const res = await resolveForPeriod(spec.event.ticker, spec.event.fiscalPeriod).catch((err) => {
+    const replay = ctx.c.chain.id !== 8453 && process.env.ALLOW_PAST_FILINGS === "1";
+    const notBefore = replay ? undefined : new Date(Number(e.createdAt) * 1000);
+    const res = await resolveForPeriod(spec.event.ticker, spec.event.fiscalPeriod, { notBefore }).catch((err) => {
       log("INFO", "no qualifying release yet", { ...tag, reason: String(err?.message ?? err).slice(0, 120) });
       return null;
     });
-    if (!res || res.record.status === "MISSING") return;
+    if (!res || res.record.status === "MISSING") {
+      // Say so (once an hour) when the release should long be out but nothing readable reports this quarter.
+      const overdue = ctx.now - e.expectedReportTime;
+      if (overdue > 6n * 3600n && overdue % 3600n < BigInt(Number(process.env.LOOP_SECONDS ?? 60))) {
+        log("NEEDS_HUMAN", "no readable release for this quarter yet", { ...tag, hoursOverdue: Number(overdue / 3600n) });
+      }
+      return;
+    }
     if (!filedAfterCreation(ctx.c.chain.id, res.filing.acceptanceDateTime, e.createdAt)) return;
     const f = figuresFor(res.record, spec.metrics.map((m) => m.id));
     if (!f.ok) return log("NEEDS_HUMAN", "cannot state every registered metric; not asserting", { ...tag, blocked: f.blocked, missing: f.missing });
@@ -267,7 +281,7 @@ async function main() {
   log("INFO", "resolver loop started", { agent: clients("agent").account.address, every });
   do {
     await pass().catch((err) => log("ERROR", "pass failed", { error: String(err?.message ?? err).slice(0, 300) }));
-    if (once) break;
+    if (once) process.exit(0);
     await new Promise((r) => setTimeout(r, every));
   } while (true);
 }
