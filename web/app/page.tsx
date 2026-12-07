@@ -130,7 +130,7 @@ function How({ data }: { data: LandingData }) {
             <div className="illus">
               {lad ? (
                 <Link href={`/e/${lad.id}`} className="tag" title="Live prices on Base Sepolia">
-                  {lad.ticker} {lad.period} · live
+                  {lad.ticker} · live
                 </Link>
               ) : (
                 <span className="tag">Demo</span>
@@ -172,7 +172,7 @@ function How({ data }: { data: LandingData }) {
             <div className="illus">
               {f ? (
                 <Link href={`/e/${f.eventId}`} className="tag" title="The evidence posted onchain">
-                  {f.ticker} {f.period} · {f.replay ? "replay" : "testnet"}
+                  {f.ticker} · {f.replay ? "replay" : "testnet"}
                 </Link>
               ) : (
                 <span className="tag">Demo</span>
@@ -345,7 +345,6 @@ function EvidenceCard({ f }: { f: FeaturedSettlement }) {
             {f.company} · {f.period} total revenue
             <small>
               Market: {f.marketLabel}
-              {f.replay ? " · a replay of a real, already-filed report" : ""}
             </small>
           </div>
         </div>
@@ -386,7 +385,10 @@ function EvidenceCard({ f }: { f: FeaturedSettlement }) {
       </div>
       <div className="evr">
         <span className="label">Quoted line</span>
-        <Quote f={f} />
+        <span>
+          <Quote f={f} />
+          {f.markUnit && <span className="qnote"> · statement of operations, $ {f.markUnit}</span>}
+        </span>
       </div>
       <div className="evr">
         <span className="label">Readers</span>
@@ -417,14 +419,14 @@ function EvidenceCard({ f }: { f: FeaturedSettlement }) {
           {f.disputed
             ? "Disputed, and escalated to UMA's Optimistic Oracle."
             : f.windowMin
-              ? `No dispute in the ${f.windowMin}-minute testnet window; `
+              ? "No dispute. "
               : "Window open after the answer is posted. A challenge escalates to UMA."}
           {!f.disputed && f.windowMin && f.finalizedTx && (
             <a className="ul" href={txUrl(f.finalizedTx)} target="_blank" rel="noreferrer">
-              finalized onchain
+              Finalized onchain
             </a>
           )}
-          {!f.disputed && f.windowMin ? "." : ""}
+          {!f.disputed && f.windowMin ? ` ${f.windowMin} min after the answer was posted (testnet window).` : ""}
         </span>
       </div>
       <div className="evr">
@@ -737,7 +739,7 @@ function Agents({ data }: { data: LandingData }) {
             {"\n"}
             <span className="f">buy</span>(marketId, YES, 1e6, minOut, to)
             {"\n"}
-            <span className="f">redeem</span>(marketId, to){"              "}
+            <span className="f">redeem</span>(marketId, to){"                "}
             <span className="s">→ $1 per winning share</span>
           </pre>
           <p className="base">

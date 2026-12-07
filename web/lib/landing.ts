@@ -119,6 +119,8 @@ export interface FeaturedSettlement {
   quote: string;
   /** the part of the quote that carries the figure, for the highlight */
   mark: string | null;
+  /** the quoted table's unit when the line itself carries none, e.g. "millions" */
+  markUnit: string | null;
   readers: { name: string; value: string | null; agrees: boolean }[];
   hashOk: boolean;
   state: string;
@@ -138,18 +140,20 @@ export interface LandingData {
 }
 
 /** Find the substring of a quote that states the figure (e.g. "$64,601" or "64.6 billion"). */
-function findMark(quote: string, usd: number): string | null {
-  const cands: RegExp[] = [];
-  const m = Math.round(usd / 1e6);
-  const mWithCommas = m.toLocaleString("en-US");
-  cands.push(new RegExp(`\\$?\\s?${mWithCommas.replace(/,/g, ",")}(\\.\\d+)?(\\s?million)?`));
+function findMark(quote: string, usd: number): { mark: string; unit: string | null } | null {
   const b = usd / 1e9;
-  for (const d of [3, 2, 1]) cands.push(new RegExp(`\\$?\\s?${b.toFixed(d).replace(".", "\\.")}\\s?billion`));
-  const k = Math.round(usd / 1e3).toLocaleString("en-US");
-  cands.push(new RegExp(`\\$?\\s?${k}`));
-  for (const re of cands) {
-    const hit = re.exec(quote);
-    if (hit) return hit[0].trim();
+  for (const d of [3, 2, 1]) {
+    const hit = new RegExp(`\\$?\\s?${b.toFixed(d).replace(".", "\\.")}\\s?billion`).exec(quote);
+    if (hit) return { mark: hit[0].trim(), unit: null };
+  }
+  const tries: [number, string][] = [
+    [1e6, "millions"],
+    [1e3, "thousands"],
+  ];
+  for (const [div, unit] of tries) {
+    const n = Math.round(usd / div).toLocaleString("en-US");
+    const hit = new RegExp(`\\$?\\s?${n}(\\.\\d+)?(\\s?(million|thousand))?(?![\\d,])`).exec(quote);
+    if (hit) return { mark: hit[0].trim(), unit: /million|thousand/.test(hit[0]) ? null : unit };
   }
   return null;
 }
@@ -228,7 +232,8 @@ export async function loadLanding(now = Math.floor(Date.now() / 1000)): Promise<
     const wonIdx = rev.map((m) => m.resolution === "YES_WINS").lastIndexOf(true);
     const claimIdx = wonIdx >= 0 ? wonIdx : 0;
     const fm = rev[claimIdx]!;
-    const readerVal = (v?: string) => (v && /^-?\d+$/.test(v) ? printLabel(dollars(v)) : v ?? null);
+    // readers report plain decimal dollars ("64601000000"), not the 1e6-scaled onchain value
+    const readerVal = (v?: string) => (v && /^-?\d+(\.\d+)?$/.test(v) ? printLabel(Number(v)) : (v ?? null));
     const readers = [
       { name: "Statement-table reader", value: readerVal(fig.table), agrees: fig.table === fig.value },
       { name: "Language-model reader", value: readerVal(fig.llm), agrees: fig.llm === fig.value },
@@ -252,7 +257,8 @@ export async function loadLanding(now = Math.floor(Date.now() / 1000)): Promise<
       exhibitUrl: secLink(bundle.source.exhibitUrl),
       acceptance: bundle.source.acceptanceDateTime.replace("T", " ").slice(0, 16) + " UTC",
       quote: fig.quote,
-      mark: findMark(fig.quote, printUsd),
+      mark: findMark(fig.quote, printUsd)?.mark ?? null,
+      markUnit: findMark(fig.quote, printUsd)?.unit ?? null,
       readers,
       hashOk: evidenceMatches(text!, assertion.evidenceHash),
       state: assertion.state,

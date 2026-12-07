@@ -372,6 +372,18 @@ export function HeroStage({ sc }: { sc: HeroScenario }) {
         }
       }
 
+      /* where the readout sits (needed before the blade, which must not cut through the number) */
+      const imp = pile.implied(lerpP(kPrice));
+      let peakH = 0;
+      const ic = Math.floor(vToX(imp) / CELL);
+      for (let c = ic - 8; c <= ic + 8; c++) if (c >= 0 && c < cols) peakH = Math.max(peakH, surfaceH(c, d, vol));
+      const rw = readout.offsetWidth,
+        rh = readout.offsetHeight;
+      let rx = vToX(imp) - rw / 2;
+      rx = Math.max(8, Math.min(W - rw - 8, rx));
+      const ry = Math.max(0, floorY - Math.max(peakH, Hmax * 0.6) - rh - (mobile ? 12 : 20));
+      const bladeTop = bladeX > rx - 16 && bladeX < rx + rw + 16 ? Math.round(ry + rh + 12) : 4;
+
       octx.putImageData(img, 0, 0);
       ctx.setTransform(1, 0, 0, 1, 0, 0);
       ctx.clearRect(0, 0, BW, BH);
@@ -394,7 +406,7 @@ export function HeroStage({ sc }: { sc: HeroScenario }) {
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       if (blade > 0 && alpha > 0) {
         // the print: a blade
-        const top = 4,
+        const top = bladeTop,
           len = (floorY + 8 - top) * blade;
         ctx.fillStyle = "#0a0b0d";
         ctx.fillRect(Math.round(bladeX), top, 1, len);
@@ -412,15 +424,6 @@ export function HeroStage({ sc }: { sc: HeroScenario }) {
       ctx.globalAlpha = 1;
 
       /* HTML overlays */
-      const imp = pile.implied(lerpP(kPrice));
-      let peakH = 0;
-      const ic = Math.floor(vToX(imp) / CELL);
-      for (let c = ic - 8; c <= ic + 8; c++) if (c >= 0 && c < cols) peakH = Math.max(peakH, surfaceH(c, d, vol));
-      const rw = readout.offsetWidth,
-        rh = readout.offsetHeight;
-      let rx = vToX(imp) - rw / 2;
-      rx = Math.max(8, Math.min(W - rw - 8, rx));
-      const ry = Math.max(0, floorY - Math.max(peakH, Hmax * 0.6) - rh - (mobile ? 12 : 20));
       readout.style.transform = `translate(${Math.round(rx)}px,${Math.round(ry)}px)`;
       grainY0 = ry + rh + 4; // trades fall from under the readout, never through the number
       readout.style.opacity = String(alpha);
@@ -482,7 +485,7 @@ export function HeroStage({ sc }: { sc: HeroScenario }) {
       {
         const bw = bladeEl.offsetWidth;
         const bx = bladeX + 12 + bw > W - 6 ? bladeX - 12 - bw : bladeX + 12;
-        bladeEl.style.transform = `translate(${Math.round(bx)}px,0px)`;
+        bladeEl.style.transform = `translate(${Math.round(bx)}px,${bladeTop === 4 ? 0 : bladeTop - 6}px)`;
       }
 
       const ta = t - tagT;
