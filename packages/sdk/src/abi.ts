@@ -2495,6 +2495,19 @@ export const resolutionCourtAbi = [
   },
   {
     "type": "function",
+    "name": "MAX_EVIDENCE_URI",
+    "inputs": [],
+    "outputs": [
+      {
+        "name": "",
+        "type": "uint256",
+        "internalType": "uint256"
+      }
+    ],
+    "stateMutability": "view"
+  },
+  {
+    "type": "function",
     "name": "MAX_URI",
     "inputs": [],
     "outputs": [

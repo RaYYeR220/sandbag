@@ -42,14 +42,14 @@ EPS, answer key from the later 10-Q/10-K XBRL):
 
 Details, traps and the holdout caveat: [agent/eval/results/README.md](agent/eval/results/README.md).
 
-## Contracts (Base Sepolia, v2)
+## Contracts (Base Sepolia)
 
 | Contract | Address |
 |---|---|
-| EventRegistry | `0x010F4c84002d54ECd4aFe99634E902A43384A96D` |
-| SandbagHub | `0x14BFb679c7199B1f3acd8E9940589333DB1586E0` |
-| ResolutionCourt | `0x2BD5cAca611a180408b15DE79796147779388E44` |
-| TestUSD (testnet collateral) | `0xdd4EBBAB56622fDBA539d4437F34Fc823cEF5B32` |
+| EventRegistry | `0x5510eDE0d0047987D608D0192343c46FeFB88498` |
+| SandbagHub | `0xEA4201251AdA882f05447667ebE5AAe025a0A334` |
+| ResolutionCourt | `0xd59644c7C5D57D58eE54bEbF00769E852C3D6Db2` |
+| TestUSD (testnet collateral) | `0xb25503E5D8708D3612C8880c6C1B7246c58AC909` |
 
 Escalations go to UMA OOv3 (`0x0F7fC5E6482f096380db6158f978167b57388deE` on Sepolia, identifier `ASSERT_TRUTH`;
 `0x2aBf1Bd76655de80eDB3086114315Eec75AF500c` on Base, identifier `ASSERT_TRUTH2`, 500 USDC minimum bond).
