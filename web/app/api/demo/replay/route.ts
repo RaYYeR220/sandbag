@@ -10,7 +10,6 @@ import {
   specFromDataUri,
   specHash,
   specToDataUri,
-  testUSDAbi,
   toScaled,
   u0Wad,
   type EventSpec,
@@ -142,7 +141,7 @@ export async function POST() {
 
   const need = SEED * BigInt(spec.markets.length);
   const bal = await publicClient.readContract({ address: addresses.collateral, abi: erc20Abi, functionName: "balanceOf", args: [account.address] });
-  if (bal < need) await send({ address: addresses.collateral, abi: testUSDAbi, functionName: "mint", args: [account.address, need * 10n], account, chain: baseSepolia });
+  if (bal < need) return NextResponse.json({ error: "The demo pool is out of test dollars right now." }, { status: 503 });
   await send({ address: addresses.collateral, abi: erc20Abi, functionName: "approve", args: [addresses.hub, need], account, chain: baseSepolia });
   for (const m of spec.markets) {
     await send({
