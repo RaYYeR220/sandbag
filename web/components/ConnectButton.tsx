@@ -10,11 +10,8 @@ export function ConnectButton({ compact = false }: { compact?: boolean }) {
 
   if (isConnected && address) {
     return (
-      <button
-        onClick={() => disconnect()}
-        className="num rounded-full border hair px-3 py-1.5 text-sm hover:bg-black/5"
-        title="Disconnect"
-      >
+      <button onClick={() => disconnect()} className="btn line sm num" style={{ fontSize: 13 }} title="Disconnect">
+        <span className="dot" style={{ background: "var(--sb-blue)" }} />
         {shortAddr(address)}
       </button>
     );
@@ -22,21 +19,14 @@ export function ConnectButton({ compact = false }: { compact?: boolean }) {
   const base = connectors.find((c) => c.id === "baseAccount");
   const injected = connectors.find((c) => c.id === "injected");
   return (
-    <div className="flex items-center gap-2">
+    <div className="flex flex-wrap items-center gap-2">
       {base && (
-        <button
-          disabled={isPending}
-          onClick={() => connect({ connector: base })}
-          className="rounded-full bg-ink px-4 py-1.5 text-sm font-medium text-ground disabled:opacity-60"
-        >
+        <button disabled={isPending} onClick={() => connect({ connector: base })} className="btn primary sm">
           {isPending ? "Connecting…" : compact ? "Sign in" : "Sign in with passkey"}
         </button>
       )}
       {injected && !compact && (
-        <button
-          onClick={() => connect({ connector: injected })}
-          className="rounded-full border hair px-3 py-1.5 text-sm hover:bg-black/5"
-        >
+        <button onClick={() => connect({ connector: injected })} className="btn quiet sm">
           Browser wallet
         </button>
       )}

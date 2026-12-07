@@ -88,14 +88,10 @@ export function TradePanel({
   }
 
   return (
-    <div className="rounded-[var(--radius)] border hair bg-white/40 p-5">
-      <div className="mb-3 text-xs uppercase tracking-[0.08em] text-ink-3">Place a bet</div>
-      <label className="mb-1 block text-sm text-ink-2">Line</label>
-      <select
-        value={market.id}
-        onChange={(e) => setMarketId(e.target.value)}
-        className="mb-4 w-full rounded-md border hair bg-transparent px-3 py-2 text-sm"
-      >
+    <div className="card p-5">
+      <div className="label mb-4">Place a bet</div>
+      <label className="mb-1.5 block text-[13px] text-ink-2">Line</label>
+      <select value={market.id} onChange={(e) => setMarketId(e.target.value)} className="field mb-4">
         {markets.map((m) => (
           <option key={m.id} value={m.id}>
             {strikeLabel(m.metric, m.threshold)} · YES {cents(m.price)}
@@ -108,9 +104,8 @@ export function TradePanel({
           <button
             key={o}
             onClick={() => setOutcome(o)}
-            className={`rounded-md border px-3 py-2 text-sm ${
-              outcome === o ? (o === 1 ? "border-accent bg-accent text-white" : "border-ink bg-ink text-ground") : "hair"
-            }`}
+            className={`btn sm ${outcome === o ? (o === 1 ? "primary" : "ink") : "line"}`}
+            aria-pressed={outcome === o}
           >
             {o === 1 ? "Yes" : "No"}{" "}
             <span className="num opacity-80">{cents(o === 1 ? market.price : (10n ** 18n - BigInt(market.price)).toString())}</span>
@@ -118,13 +113,14 @@ export function TradePanel({
         ))}
       </div>
 
-      <label className="mb-1 block text-sm text-ink-2">Amount ({COLLATERAL_SYMBOL})</label>
+      <label className="mb-1.5 block text-[13px] text-ink-2">Amount ({COLLATERAL_SYMBOL})</label>
       <div className="mb-4 flex gap-2">
         {PRESETS.map((p) => (
           <button
             key={p}
             onClick={() => setAmount(p)}
-            className={`num rounded-md border px-3 py-2 text-sm ${amount === p ? "border-ink" : "hair"}`}
+            className={`btn xs num ${amount === p ? "ink" : "line"}`}
+            style={{ height: 40, minWidth: 48 }}
           >
             ${p}
           </button>
@@ -132,53 +128,47 @@ export function TradePanel({
         <input
           value={amount}
           onChange={(e) => setAmount(e.target.value.replace(/[^0-9.]/g, ""))}
-          className="num w-full rounded-md border hair bg-transparent px-3 py-2 text-sm"
+          className="field num"
           inputMode="decimal"
+          aria-label={`Amount in ${COLLATERAL_SYMBOL}`}
         />
       </div>
 
       {tradingOpen && amountUnits >= 10_000n && (
-        <p className="mb-4 text-sm leading-relaxed text-ink-2">
-          You get <span className="num text-ink">{(Number(tokensOut) / 1e6).toFixed(2)}</span> {outcome === 1 ? "YES" : "NO"}. Each pays{" "}
-          <span className="num">$1</span> if {ticker} {outcome === 1 ? "reports" : "does not report"} {label.toLowerCase()}.
-          Max loss <span className="num">{usd(amountUnits)}</span>. Price after{" "}
-          <span className="num">{cents(outcome === 1 ? priceAfter : 10n ** 18n - priceAfter)}</span>.
+        <p className="mb-4 rounded-[8px] bg-raise p-3 text-[13px] leading-5 text-ink-2">
+          You get <span className="num font-medium text-ink">{(Number(tokensOut) / 1e6).toFixed(2)}</span>{" "}
+          {outcome === 1 ? "YES" : "NO"}. Each pays <span className="num text-ink">$1</span> if {ticker}{" "}
+          {outcome === 1 ? "reports" : "does not report"} {label.toLowerCase()}. Max loss{" "}
+          <span className="num text-ink">{usd(amountUnits)}</span>. Price after{" "}
+          <span className="num text-ink">{cents(outcome === 1 ? priceAfter : 10n ** 18n - priceAfter)}</span>.
         </p>
       )}
 
       {!tradingOpen ? (
-        <p className="text-sm text-ink-3">Trading is closed for this event. It settles from the filing.</p>
+        <p className="text-sm text-ink-2">Trading is closed for this event. It settles from the filing.</p>
       ) : !address ? (
         <ConnectButton />
       ) : IS_TESTNET && short ? (
-        <button
-          disabled={busy}
-          onClick={() => run("faucet")}
-          className="w-full rounded-full border border-ink px-4 py-2.5 text-sm font-medium disabled:opacity-60"
-        >
+        <button disabled={busy} onClick={() => run("faucet")} className="btn line block">
           {busy ? "Sending…" : "Get 100 test dollars"}
         </button>
       ) : (
-        <button
-          disabled={busy || amountUnits < 10_000n || short}
-          onClick={() => run("buy")}
-          className="w-full rounded-full bg-ink px-4 py-2.5 text-sm font-medium text-ground disabled:opacity-50"
-        >
+        <button disabled={busy || amountUnits < 10_000n || short} onClick={() => run("buy")} className="btn primary block">
           {busy ? "Confirm in your wallet…" : short ? `Not enough ${COLLATERAL_SYMBOL}` : `Bet ${usd(amountUnits, 0)} on ${outcome === 1 ? "Yes" : "No"}`}
         </button>
       )}
 
       {done && (
-        <p className="mt-3 text-xs text-ink-3">
+        <p className="mt-3 text-xs text-ink-2">
           Done{done.sponsored ? ", gas covered" : ""}.{" "}
           {done.hashes.map((h) => (
-            <a key={h} href={txUrl(h)} target="_blank" rel="noreferrer" className="num underline">
+            <a key={h} href={txUrl(h)} target="_blank" rel="noreferrer" className="num link mr-2">
               {h.slice(0, 10)}…
             </a>
           ))}
         </p>
       )}
-      {error && <p className="mt-3 text-xs text-red-700">{error}</p>}
+      {error && <p className="mt-3 text-xs font-medium text-ink">{error}</p>}
     </div>
   );
 }

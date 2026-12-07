@@ -7,10 +7,12 @@ import { impliedDistribution, fromScaled, type EventSpec } from "@sandbag/sdk";
 import type { EventDetail } from "@/lib/api";
 import { INDEXER_URL, addressUrl, addresses, txUrl } from "@/lib/config";
 import { cents, countdown, figure, metricInfo, prob, shortAddr, strikeLabel, usd, utc } from "@/lib/format";
+import { companyName } from "@/lib/companies";
 import { execute } from "@/lib/tx";
 import { disputeCalls, finalizeCalls } from "@/lib/trade";
 import { TradePanel } from "./TradePanel";
 import { Evidence } from "./Evidence";
+import { PixelBar, Result } from "./ui";
 
 export function EventView({
   initial,
@@ -48,65 +50,76 @@ export function EventView({
     [revenue],
   );
   const volume = markets.reduce((s, m) => s + BigInt(m.volume), 0n);
+  const replay = !!spec && (/^replay/i.test(spec.source.rule) || spec.notes.some((n) => /^replay/i.test(n)));
 
   return (
-    <div className="mx-auto max-w-[1280px] px-5 py-10">
-      <div className="mb-8 flex flex-wrap items-end justify-between gap-6">
+    <div className="wrap page">
+      <div className="page-head">
         <div>
-          <div className="num mb-2 text-xs text-ink-3">
-            {event.ticker} · {event.fiscalPeriod} ·{" "}
-            <a href={addressUrl(event.stock)} target="_blank" rel="noreferrer" className="underline">
-              {spec?.event.stock.symbol ?? "stock"}
-            </a>
+          <div className="flex flex-wrap items-center gap-3">
+            <span className="chip">{event.ticker}</span>
+            <span className="num text-[13px] text-ink-2">
+              {event.fiscalPeriod} ·{" "}
+              <a href={addressUrl(event.stock)} target="_blank" rel="noreferrer" className="link">
+                {spec?.event.stock.symbol ?? "stock"}
+              </a>
+            </span>
+            {replay && <span className="tag">Testnet replay</span>}
           </div>
-          <h1 className="font-display text-4xl font-medium tracking-[-0.03em] sm:text-5xl">
-            {spec?.event.company ?? event.ticker} · {event.fiscalPeriod.replace("FY", "FY ").replace("Q", " Q")}
+          <h1 className="page-title">
+            {spec ? companyName(event.ticker, spec.event.company) : event.ticker} ·{" "}
+            {event.fiscalPeriod.replace("FY", "FY ").replace("Q", " Q")}
           </h1>
         </div>
-        <div className="grid grid-cols-3 gap-6 text-sm">
-          <Stat label={tradingOpen ? "Trading closes in" : "Trading closed"} value={tradingOpen ? countdown(event.closeTime, now) : utc(event.closeTime)} />
+        <div className="grid grid-cols-3 gap-8">
+          <Stat
+            label={tradingOpen ? "Trading closes in" : "Trading closed"}
+            value={tradingOpen ? countdown(event.closeTime, now) : utc(event.closeTime)}
+            accent={tradingOpen}
+          />
           <Stat label="Report expected" value={utc(event.expectedReportTime)} />
           <Stat label="Volume" value={usd(volume)} />
         </div>
       </div>
 
-      <div className="grid gap-8 lg:grid-cols-[1fr_380px]">
-        <div className="space-y-8">
+      <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_380px]">
+        <div className="min-w-0 space-y-10">
           <section>
-            <div className="mb-3 flex items-baseline justify-between">
-              <h2 className="text-sm uppercase tracking-[0.08em] text-ink-3">The ladder</h2>
+            <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
+              <h2 className="sec-label" style={{ marginBottom: 0 }}>
+                The ladder
+              </h2>
               {dist.median !== null && (
                 <span className="text-sm text-ink-2">
-                  Crowd's implied revenue <span className="num text-ink">{figure(revenue[0]!.metric, BigInt(Math.round(dist.median * 1e6)))}</span>
+                  Crowd&apos;s implied revenue{" "}
+                  <span className="num font-medium text-blue">
+                    {figure(revenue[0]!.metric, BigInt(Math.round(dist.median * 1e6)))}
+                  </span>
                 </span>
               )}
             </div>
-            <div className="divide-y divide-[var(--hair)] rounded-[var(--radius)] border hair">
+            <div className="card rowlist overflow-hidden">
               {markets.map((m) => {
                 const p = prob(m.price);
                 const value = values.find((v) => v.metric === m.metric);
+                const isSel = selected === m.id;
                 return (
                   <button
                     key={m.id}
                     onClick={() => setSelected(m.id)}
-                    className={`grid w-full grid-cols-[1fr_120px_64px] items-center gap-4 px-4 py-3 text-left hover:bg-black/[0.03] ${
-                      selected === m.id ? "bg-black/[0.04]" : ""
+                    className={`hoverrow grid w-full grid-cols-[minmax(0,1fr)_minmax(80px,160px)_64px] items-center gap-4 px-5 py-3.5 text-left ${
+                      isSel ? "bg-blue-wash" : ""
                     }`}
+                    style={isSel ? { boxShadow: "inset 2px 0 0 var(--sb-blue)" } : undefined}
                   >
-                    <span className="text-sm">{strikeLabel(m.metric, m.threshold)}</span>
-                    <span className="relative h-1.5 rounded-full bg-black/[0.07]">
-                      <span className="absolute inset-y-0 left-0 rounded-full bg-accent" style={{ width: `${p * 100}%` }} />
+                    <span className="text-[15px]">{strikeLabel(m.metric, m.threshold)}</span>
+                    {m.resolution === "UNRESOLVED" ? <PixelBar p={p} tone={isSel ? "blue" : "ink"} /> : <span />}
+                    <span className={`num text-right text-[15px] ${isSel ? "text-blue" : ""}`}>
+                      {m.resolution === "UNRESOLVED" ? cents(m.price) : <Result r={m.resolution} />}
                     </span>
-                    <span className="num text-right text-sm">
-                      {m.resolution === "UNRESOLVED"
-                        ? cents(m.price)
-                        : m.resolution === "YES_WINS"
-                          ? "YES"
-                          : m.resolution === "NO_WINS"
-                            ? "NO"
-                            : "void"}
-                    </span>
-                    {value && <span className="col-span-3 -mt-1 text-xs text-ink-3">Reported: {figure(m.metric, value.value)}</span>}
+                    {value && (
+                      <span className="num col-span-3 -mt-1 text-xs text-ink-2">Reported: {figure(m.metric, value.value)}</span>
+                    )}
                   </button>
                 );
               })}
@@ -118,24 +131,26 @@ export function EventView({
           {spec && <SpecPanel spec={spec} ok={specOk} hash={event.specHash} />}
 
           <section>
-            <h2 className="mb-3 text-sm uppercase tracking-[0.08em] text-ink-3">Recent trades</h2>
-            <div className="divide-y divide-[var(--hair)] text-sm">
-              {trades.length === 0 && <p className="py-3 text-ink-3">No trades yet.</p>}
+            <h2 className="sec-label">Recent trades</h2>
+            <div className="card rowlist overflow-hidden text-sm">
+              {trades.length === 0 && <p className="px-5 py-4 text-ink-2">No trades yet.</p>}
               {[...trades]
                 .reverse()
                 .slice(0, 30)
                 .map((t) => {
                   const m = markets.find((x) => x.id === t.marketId);
                   return (
-                    <div key={t.id} className="grid grid-cols-[1fr_auto_auto] gap-4 py-2">
-                      <span className="text-ink-2">
-                        <a href={addressUrl(t.trader)} className="num" target="_blank" rel="noreferrer">
+                    <div key={t.id} className="grid grid-cols-[minmax(0,1fr)_auto_auto] items-baseline gap-4 px-5 py-2.5">
+                      <span className="truncate text-ink-2">
+                        <a href={addressUrl(t.trader)} className="num link text-ink" target="_blank" rel="noreferrer">
                           {shortAddr(t.trader)}
                         </a>{" "}
-                        {t.isBuy ? "bought" : "sold"} {t.outcome === 1 ? "YES" : "NO"} · {m ? strikeLabel(m.metric, m.threshold) : ""}
+                        {t.isBuy ? "bought" : "sold"}{" "}
+                        <span className={t.outcome === 1 ? "text-blue" : "text-ink"}>{t.outcome === 1 ? "YES" : "NO"}</span> ·{" "}
+                        {m ? strikeLabel(m.metric, m.threshold) : ""}
                       </span>
                       <span className="num">{usd(t.collateral)}</span>
-                      <a href={txUrl(t.txHash)} target="_blank" rel="noreferrer" className="num text-ink-3 underline">
+                      <a href={txUrl(t.txHash)} target="_blank" rel="noreferrer" className="num link text-xs text-ink-2">
                         tx
                       </a>
                     </div>
@@ -145,9 +160,9 @@ export function EventView({
           </section>
         </div>
 
-        <aside className="lg:sticky lg:top-20 lg:self-start">
+        <aside className="lg:sticky lg:top-24 lg:self-start">
           <TradePanel markets={markets} tradingOpen={tradingOpen} ticker={event.ticker} initialMarketId={selected} />
-          <p className="mt-3 text-xs leading-relaxed text-ink-3">
+          <p className="mt-3 px-1 text-xs leading-5 text-ink-2">
             Positions are fully collateralised and redeemable for $1 each if they win. Terms below were stored onchain before
             trading opened and cannot change.
           </p>
@@ -157,11 +172,11 @@ export function EventView({
   );
 }
 
-function Stat({ label, value }: { label: string; value: string }) {
+function Stat({ label, value, accent }: { label: string; value: string; accent?: boolean }) {
   return (
     <div>
-      <div className="text-xs text-ink-3">{label}</div>
-      <div className="num mt-1">{value}</div>
+      <div className="label">{label}</div>
+      <div className={`num mt-1.5 text-[15px] ${accent ? "text-blue" : "text-ink"}`}>{value}</div>
     </div>
   );
 }
@@ -192,7 +207,7 @@ function Resolution({ data, now, challengeWindow }: { data: EventDetail; now: nu
     {
       title: "Terms frozen onchain",
       detail: (
-        <a href={txUrl(event.createdTx)} target="_blank" rel="noreferrer" className="underline">
+        <a href={txUrl(event.createdTx)} target="_blank" rel="noreferrer" className="link">
           {utc(event.createdAt)}
         </a>
       ),
@@ -208,7 +223,7 @@ function Resolution({ data, now, challengeWindow }: { data: EventDetail; now: nu
       detail: last ? (
         <span>
           {last.metrics.map((m, i) => `${metricInfo(m).label} ${figure(m, last.values[i]!)}`).join(" · ")} ·{" "}
-          <a href={txUrl(last.assertedTx)} target="_blank" rel="noreferrer" className="underline">
+          <a href={txUrl(last.assertedTx)} target="_blank" rel="noreferrer" className="link">
             tx
           </a>
         </span>
@@ -248,85 +263,105 @@ function Resolution({ data, now, challengeWindow }: { data: EventDetail; now: nu
 
   return (
     <section>
-      <h2 className="mb-3 text-sm uppercase tracking-[0.08em] text-ink-3">How this settles</h2>
-      <ol className="space-y-3">
-        {steps.map((s, i) => (
-          <li key={i} className="grid grid-cols-[14px_1fr] gap-3">
-            <span
-              className={`mt-1.5 h-2 w-2 rounded-full ${s.state === "done" ? "bg-ink" : s.state === "live" ? "bg-accent" : "border hair"}`}
-            />
-            <div>
-              <div className="text-sm">{s.title}</div>
-              {s.detail && <div className="num mt-0.5 text-xs text-ink-3">{s.detail}</div>}
-            </div>
-          </li>
-        ))}
-      </ol>
-      {last?.state === "PENDING" && (
-        <div className="mt-4 flex gap-2">
-          {now < last.assertedAt + challengeWindow ? (
-            <button disabled={busy} onClick={() => act("dispute", last.id)} className="rounded-full border border-ink px-4 py-1.5 text-sm">
-              Dispute this figure
-            </button>
-          ) : (
-            <button disabled={busy} onClick={() => act("finalize", last.id)} className="rounded-full bg-ink px-4 py-1.5 text-sm text-ground">
-              Settle now
-            </button>
-          )}
-        </div>
-      )}
-      {msg && <p className="mt-2 text-xs text-ink-3">{msg}</p>}
-      {last && <Evidence uri={last.evidenceURI} hash={last.evidenceHash} />}
-      {markets.length > 0 && (
-        <p className="mt-3 text-xs text-ink-3">
-          Court{" "}
-          <a href={addressUrl(addresses.court)} target="_blank" rel="noreferrer" className="num underline">
-            {shortAddr(addresses.court)}
-          </a>{" "}
-          · escalations go to UMA{" "}
-          <a href={addressUrl(addresses.umaOptimisticOracleV3)} target="_blank" rel="noreferrer" className="num underline">
-            OOv3
-          </a>
-        </p>
-      )}
+      <h2 className="sec-label">How this settles</h2>
+      <div className="card p-5">
+        <ol className="relative">
+          {steps.map((s, i) => (
+            <li key={i} className="relative grid grid-cols-[18px_minmax(0,1fr)] gap-3 pb-4 last:pb-0">
+              {i < steps.length - 1 && (
+                <span className="absolute top-[14px] bottom-0 left-[3px] w-px" style={{ background: "var(--sb-line-2)" }} />
+              )}
+              <span
+                className="relative mt-[6px] h-[7px] w-[7px]"
+                style={
+                  s.state === "done"
+                    ? { background: "var(--sb-ink-2)" }
+                    : s.state === "live"
+                      ? { background: "var(--sb-blue)" }
+                      : { background: "#fff", boxShadow: "inset 0 0 0 1px var(--sb-line-2)" }
+                }
+              />
+              <div>
+                <div className={`text-[15px] ${s.state === "todo" ? "text-ink-2" : "text-ink"}`}>{s.title}</div>
+                {s.detail && <div className="num mt-0.5 text-xs text-ink-2">{s.detail}</div>}
+              </div>
+            </li>
+          ))}
+        </ol>
+        {last?.state === "PENDING" && (
+          <div className="mt-5 flex gap-2">
+            {now < last.assertedAt + challengeWindow ? (
+              <button disabled={busy} onClick={() => act("dispute", last.id)} className="btn line sm">
+                Dispute this figure
+              </button>
+            ) : (
+              <button disabled={busy} onClick={() => act("finalize", last.id)} className="btn primary sm">
+                Settle now
+              </button>
+            )}
+          </div>
+        )}
+        {msg && <p className="num mt-2 text-xs text-ink-2">{msg}</p>}
+        {last && <Evidence uri={last.evidenceURI} hash={last.evidenceHash} />}
+        {markets.length > 0 && (
+          <p className="mt-4 text-xs text-ink-2">
+            Court{" "}
+            <a href={addressUrl(addresses.court)} target="_blank" rel="noreferrer" className="num link">
+              {shortAddr(addresses.court)}
+            </a>{" "}
+            · escalations go to UMA{" "}
+            <a href={addressUrl(addresses.umaOptimisticOracleV3)} target="_blank" rel="noreferrer" className="num link">
+              OOv3
+            </a>
+          </p>
+        )}
+      </div>
     </section>
   );
 }
 
 function SpecPanel({ spec, ok, hash }: { spec: EventSpec; ok: boolean; hash: string }) {
+  const rows: [string, React.ReactNode][] = [
+    ["Source", spec.source.primary],
+    ["Which filing counts", spec.source.rule],
+    ...spec.metrics.map((m) => [m.id, m.definition] as [string, React.ReactNode]),
+    ["If the report is late", spec.rules.delay],
+    ["If a figure is missing", spec.rules.missingMetric],
+    ["Disputes", spec.rules.dispute],
+    [
+      "Strike basis",
+      spec.markets.map((m) => (
+        <div key={m.label} className="mb-1 last:mb-0">
+          <span className="text-ink">{m.label}</span>: <span className="text-ink-2">{m.basis}</span>
+        </div>
+      )),
+    ],
+  ];
   return (
     <section>
-      <div className="mb-3 flex items-baseline justify-between">
-        <h2 className="text-sm uppercase tracking-[0.08em] text-ink-3">The terms</h2>
-        <span className={`num text-xs ${ok ? "text-ink-2" : "text-red-700"}`}>
-          {ok ? "spec hash matches onchain" : "SPEC HASH MISMATCH"} · {hash.slice(0, 10)}…
+      <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
+        <h2 className="sec-label" style={{ marginBottom: 0 }}>
+          The terms
+        </h2>
+        <span className={`num text-xs ${ok ? "text-ink-2" : "font-medium text-ink"}`}>
+          {ok ? (
+            <>
+              <span className="dot mr-1.5 align-middle" style={{ background: "var(--sb-blue)" }} />
+              spec hash matches onchain
+            </>
+          ) : (
+            "SPEC HASH MISMATCH"
+          )}{" "}
+          · {hash.slice(0, 10)}…
         </span>
       </div>
-      <dl className="grid gap-x-6 gap-y-3 text-sm sm:grid-cols-[180px_1fr]">
-        <dt className="text-ink-3">Source</dt>
-        <dd>{spec.source.primary}</dd>
-        <dt className="text-ink-3">Which filing counts</dt>
-        <dd>{spec.source.rule}</dd>
-        {spec.metrics.map((m) => (
-          <div key={m.id} className="contents">
-            <dt className="text-ink-3">{m.id}</dt>
-            <dd>{m.definition}</dd>
+      <dl className="card rowlist overflow-hidden text-sm">
+        {rows.map(([k, v]) => (
+          <div key={k} className="grid gap-x-6 gap-y-1 px-5 py-3.5 sm:grid-cols-[180px_minmax(0,1fr)]">
+            <dt className="label pt-0.5">{k}</dt>
+            <dd className="leading-6 break-words">{v}</dd>
           </div>
         ))}
-        <dt className="text-ink-3">If the report is late</dt>
-        <dd>{spec.rules.delay}</dd>
-        <dt className="text-ink-3">If a figure is missing</dt>
-        <dd>{spec.rules.missingMetric}</dd>
-        <dt className="text-ink-3">Disputes</dt>
-        <dd>{spec.rules.dispute}</dd>
-        <dt className="text-ink-3">Strike basis</dt>
-        <dd>
-          {spec.markets.map((m) => (
-            <div key={m.label}>
-              {m.label}: {m.basis}
-            </div>
-          ))}
-        </dd>
       </dl>
     </section>
   );

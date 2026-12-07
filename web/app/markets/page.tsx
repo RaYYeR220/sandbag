@@ -1,8 +1,9 @@
 import Link from "next/link";
 import { api, type EventListItem } from "@/lib/api";
-import { cents, strikeLabel, usd, utc } from "@/lib/format";
+import { cents, prob, strikeLabel, usd, utc } from "@/lib/format";
 import { IS_TESTNET } from "@/lib/config";
 import { ReplayButton } from "@/components/ReplayButton";
+import { PageHead, PixelBar, Result } from "@/components/ui";
 
 export const dynamic = "force-dynamic";
 
@@ -19,20 +20,17 @@ export default async function MarketsPage() {
   const settled = events.filter((e) => e.status !== "SCHEDULED");
 
   return (
-    <main className="mx-auto max-w-[1280px] px-5 py-10">
-      <h1 className="font-display text-4xl font-medium tracking-[-0.03em]">Markets</h1>
-      <p className="mt-2 max-w-[640px] text-ink-2">
-        One event per earnings release. Each line pays $1 if the reported figure clears it. Trading closes before the report.
-      </p>
-      {IS_TESTNET && (
-        <div className="mt-8">
-          <ReplayButton />
-        </div>
-      )}
+    <main className="wrap page">
+      <PageHead
+        eyebrow="Markets"
+        title="Every print, as a ladder."
+        lead="One event per earnings release. Each line pays $1 if the reported figure clears it. Trading closes before the report."
+      />
+      {IS_TESTNET && <ReplayButton />}
       <Group title="Open for trading" events={upcoming} now={now} />
       <Group title="Waiting for the filing" events={awaiting} now={now} />
       <Group title="Settled" events={settled} now={now} />
-      {events.length === 0 && <p className="mt-10 text-ink-3">No events yet.</p>}
+      {events.length === 0 && <p className="mt-10 text-ink-2">No events yet.</p>}
     </main>
   );
 }
@@ -40,25 +38,33 @@ export default async function MarketsPage() {
 function Group({ title, events, now }: { title: string; events: EventListItem[]; now: number }) {
   if (events.length === 0) return null;
   return (
-    <section className="mt-10">
-      <h2 className="mb-3 text-sm uppercase tracking-[0.08em] text-ink-3">{title}</h2>
+    <section className="mt-12">
+      <h2 className="sec-label">
+        {title} <span className="text-ink-3">· {events.length}</span>
+      </h2>
       <div className="grid gap-4 md:grid-cols-2">
         {events.map((e) => {
           const vol = e.markets.reduce((s, m) => s + BigInt(m.volume), 0n);
           return (
-            <Link key={e.id} href={`/e/${e.id}`} className="rounded-[var(--radius)] border hair p-5 hover:bg-black/[0.02]">
-              <div className="flex items-baseline justify-between">
-                <span className="font-display text-xl font-medium">{e.ticker}</span>
-                <span className="num text-xs text-ink-3">{e.fiscalPeriod}</span>
+            <Link key={e.id} href={`/e/${e.id}`} className="card mcard">
+              <div className="flex items-center justify-between gap-4">
+                <div className="flex items-center gap-3">
+                  <span className="chip">{e.ticker}</span>
+                  <span className="num text-[13px] text-ink-2">{e.fiscalPeriod.replace("Q", " Q")}</span>
+                </div>
+                <span className="num text-[12px] text-ink-3">#{e.id}</span>
               </div>
-              <div className="num mt-1 text-xs text-ink-3">
+              <div className="num mt-3 text-[12px] text-ink-2">
                 {e.closeTime > now ? `closes ${utc(e.closeTime)}` : `reported ~${utc(e.expectedReportTime)}`} · {usd(vol)} traded
               </div>
-              <ul className="mt-4 space-y-1.5 text-sm">
+              <ul className="mt-4 grid gap-2">
                 {e.markets.slice(0, 5).map((m) => (
-                  <li key={m.id} className="flex justify-between">
-                    <span className="text-ink-2">{strikeLabel(m.metric, m.threshold)}</span>
-                    <span className="num">{m.resolution === "UNRESOLVED" ? cents(m.price) : m.resolution.replace("_WINS", "")}</span>
+                  <li key={m.id} className="grid grid-cols-[minmax(0,1fr)_96px_44px] items-center gap-3 text-[14px]">
+                    <span className="truncate text-ink">{strikeLabel(m.metric, m.threshold)}</span>
+                    {m.resolution === "UNRESOLVED" ? <PixelBar p={prob(m.price)} tone="ink" /> : <span />}
+                    <span className="num text-right">
+                      {m.resolution === "UNRESOLVED" ? cents(m.price) : <Result r={m.resolution} />}
+                    </span>
                   </li>
                 ))}
               </ul>

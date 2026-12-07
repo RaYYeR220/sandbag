@@ -22,20 +22,21 @@ export function ReplayButton() {
     }
   }
   return (
-    <div className="rounded-[var(--radius)] border hair p-5">
-      <div className="text-sm font-medium">Watch a market settle in five minutes</div>
-      <p className="mt-1 max-w-[620px] text-sm text-ink-2">
-        Opens a short market on a release that has already been filed, priced from the company&apos;s guidance before it.
-        Trading closes after three minutes; the resolver then reads the real 8-K and settles it onchain. Test dollars, no gas.
-      </p>
-      <button
-        disabled={busy}
-        onClick={go}
-        className="mt-4 rounded-full bg-ink px-4 py-2 text-sm font-medium text-ground disabled:opacity-60"
-      >
+    <div className="card flex flex-wrap items-center justify-between gap-6 p-6">
+      <div className="max-w-[640px]">
+        <p className="label" style={{ color: "var(--sb-blue)" }}>
+          Testnet replay
+        </p>
+        <h2 className="mt-2 font-display text-xl font-medium tracking-[-0.02em]">Watch a market settle in five minutes</h2>
+        <p className="mt-2 text-[15px] leading-6 text-ink-2">
+          Opens a short market on a release that has already been filed, priced from the company&apos;s guidance before it.
+          Trading closes after three minutes; the resolver then reads the real 8-K and settles it onchain. Test dollars, no gas.
+        </p>
+        {msg && <p className="num mt-2 text-xs text-ink-2">{msg}</p>}
+      </div>
+      <button disabled={busy} onClick={go} className="btn primary">
         {busy ? "Opening…" : "Replay a print"}
       </button>
-      {msg && <p className="mt-2 text-xs text-ink-3">{msg}</p>}
     </div>
   );
 }
