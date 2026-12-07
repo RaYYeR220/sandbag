@@ -1305,7 +1305,7 @@
     display: none;
   }
   .lp .mrow {
-    grid-template-columns: auto 1fr auto;
+    grid-template-columns: 76px 1fr auto;
     grid-template-rows: auto auto;
     height: auto;
     padding: 16px 20px;

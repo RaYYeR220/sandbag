@@ -176,7 +176,10 @@ function Stat({ label, value, accent }: { label: string; value: string; accent?:
   return (
     <div>
       <div className="label">{label}</div>
-      <div className={`num mt-1.5 text-[15px] ${accent ? "text-blue" : "text-ink"}`}>{value}</div>
+      {/* the countdown is rendered on the server and again on the client a moment later; a minute can tick in between */}
+      <div className={`num mt-1.5 text-[15px] ${accent ? "text-blue" : "text-ink"}`} suppressHydrationWarning>
+        {value}
+      </div>
     </div>
   );
 }
