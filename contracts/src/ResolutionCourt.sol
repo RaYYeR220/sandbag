@@ -70,6 +70,9 @@ contract ResolutionCourt is IOptimisticOracleV3CallbackRecipient, ICourtStatus {
     mapping(bytes32 => uint256) public assertionOfUma;
     mapping(address => uint256) public bondsOwed;
 
+    /// The resolver's evidence bundle travels onchain as a data URI (accession, exhibit hash, quoted rows): a few KB.
+    uint256 public constant MAX_EVIDENCE_URI = 8192;
+    /// Escalations come from anyone and their URI is folded into UMA's claim text, so it stays short.
     uint256 public constant MAX_URI = 512;
 
     event Asserted(
@@ -131,7 +134,7 @@ contract ResolutionCourt is IOptimisticOracleV3CallbackRecipient, ICourtStatus {
         if (registry.status(eventId) != IEventRegistry.Status.SCHEDULED) revert EventNotOpenForResolution();
         if (registry.tradingOpen(eventId)) revert TradingStillOpen();
         if (liveAssertionOf[eventId] != 0) revert ProcessAlreadyLive();
-        if (metrics.length != values.length || bytes(evidenceURI).length > MAX_URI) revert LengthMismatch();
+        if (metrics.length != values.length || bytes(evidenceURI).length > MAX_EVIDENCE_URI) revert LengthMismatch();
         if (keccak256(abi.encode(metrics)) != registry.metricsHash(eventId)) revert WrongMetrics();
 
         bondToken.safeTransferFrom(msg.sender, address(this), bond);

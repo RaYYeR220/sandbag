@@ -121,4 +121,20 @@ contract Fix_Court is BaseTest {
         vm.expectRevert(SandbagHub.BadParams.selector);
         hub.createMarket(uint64(ev2), "NOT_IN_SPEC", 1, horizon, 100, 0, 10e6);
     }
+
+    /// The resolver's onchain evidence bundle is a few KB; an escalator's URI is capped short.
+    function test_evidenceUriLimits() public {
+        bytes memory big = new bytes(4000);
+        for (uint256 i; i < big.length; ++i) big[i] = "a";
+        vm.prank(agent);
+        uint256 id = court.assertValues(ev, _bothMetrics(), _bothValues(1_470_000, TRUE_REV), keccak256("8k"), string(big));
+        vm.prank(mallory);
+        court.dispute(id);
+        vm.prank(bob);
+        vm.expectRevert(ResolutionCourt.LengthMismatch.selector);
+        court.escalate(id, bytes32(0), string(new bytes(513)));
+        vm.warp(block.timestamp + ESCALATION);
+        court.finalize(id);
+        assertEq(uint8(registry.status(ev)), uint8(IEventRegistry.Status.SETTLED));
+    }
 }
