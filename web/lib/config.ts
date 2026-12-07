@@ -18,7 +18,7 @@ export const NET_SHORT = IS_TESTNET ? "Base Sepolia" : "Base";
  * its own markets have settled, shows the demo's latest settlement on the landing page (labelled as testnet).
  */
 export const DEMO_URL = (process.env.NEXT_PUBLIC_DEMO_URL ?? "https://sandbag-testnet.vercel.app").replace(/\/$/, "");
-export const DEMO_INDEXER_URL = (process.env.NEXT_PUBLIC_DEMO_INDEXER_URL ?? "https://sepolia.34-32-162-19.sslip.io").replace(/\/$/, "");
+export const DEMO_INDEXER_URL = (process.env.NEXT_PUBLIC_DEMO_INDEXER_URL ?? "https://sepolia.34-178-35-192.sslip.io").replace(/\/$/, "");
 export const DEMO_CHAIN_ID: ChainId = 84532;
 
 type Deployment = {
