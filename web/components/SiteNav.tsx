@@ -1,27 +1,82 @@
+"use client";
+
 import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { useEffect, useState } from "react";
 import { ConnectButton } from "./ConnectButton";
+import { BrandMark } from "./BrandMark";
 import { IS_TESTNET } from "@/lib/config";
 
+const SECTIONS: [string, string][] = [
+  ["#how", "How it works"],
+  ["#proof", "Proof"],
+  ["#markets", "Markets"],
+  ["#agents", "Agents"],
+];
+const APP: [string, string][] = [
+  ["/markets", "Markets"],
+  ["/portfolio", "Portfolio"],
+  ["/stats", "Stats"],
+  ["/agents", "For agents"],
+];
+
 export function SiteNav() {
+  const pathname = usePathname();
+  const landing = pathname === "/";
+  const [scrolled, setScrolled] = useState(false);
+  useEffect(() => {
+    const on = () => setScrolled(window.scrollY > 8);
+    on();
+    window.addEventListener("scroll", on, { passive: true });
+    return () => window.removeEventListener("scroll", on);
+  }, []);
+
   return (
-    <header className="sticky top-0 z-30 border-b hair bg-ground/85 backdrop-blur">
-      <nav className="mx-auto flex h-14 max-w-[1280px] items-center gap-6 px-5">
-        <Link href="/" className="font-display text-[17px] font-semibold tracking-[-0.02em]">
+    <header className={`site-nav${scrolled ? " scrolled" : ""}${landing ? " is-landing" : ""}`}>
+      <div className="wrap nav-row">
+        <Link className="brand" href="/" aria-label="Sandbag home">
+          <BrandMark />
           Sandbag
         </Link>
-        <div className="hidden items-center gap-5 text-sm text-ink-2 sm:flex">
-          <Link href="/markets" className="hover:text-ink">Markets</Link>
-          <Link href="/portfolio" className="hover:text-ink">Portfolio</Link>
-          <Link href="/stats" className="hover:text-ink">Stats</Link>
-          <Link href="/agents" className="hover:text-ink">For agents</Link>
-        </div>
-        <div className="ml-auto flex items-center gap-3">
-          {IS_TESTNET && (
-            <span className="num rounded-full border hair px-2 py-0.5 text-[11px] text-ink-3">Base Sepolia</span>
+        {landing ? (
+          <nav className="nav-links" aria-label="Sections">
+            {SECTIONS.map(([href, label]) => (
+              <a key={href} href={href}>
+                {label}
+              </a>
+            ))}
+          </nav>
+        ) : (
+          <nav className="nav-links" aria-label="App">
+            {APP.map(([href, label]) => (
+              <Link key={href} href={href} className={pathname.startsWith(href) ? "on" : undefined}>
+                {label}
+              </Link>
+            ))}
+          </nav>
+        )}
+        <div className="nav-end">
+          {landing ? (
+            <Link className="btn primary sm" href="/markets">
+              Open app
+            </Link>
+          ) : (
+            <>
+              {IS_TESTNET && <span className="tag net">Base Sepolia</span>}
+              <ConnectButton compact />
+            </>
           )}
-          <ConnectButton compact />
         </div>
-      </nav>
+      </div>
+      {!landing && (
+        <nav className="wrap nav-mobile" aria-label="App">
+          {APP.map(([href, label]) => (
+            <Link key={href} href={href} className={pathname.startsWith(href) ? "on" : undefined}>
+              {label}
+            </Link>
+          ))}
+        </nav>
+      )}
     </header>
   );
 }

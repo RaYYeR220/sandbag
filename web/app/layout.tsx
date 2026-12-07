@@ -1,26 +1,30 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
+import { Doto, Inter, Inter_Tight, Roboto_Mono } from "next/font/google";
 import { Providers } from "./providers";
 import { SiteNav } from "@/components/SiteNav";
+import { SiteFooter } from "@/components/SiteFooter";
 import "./globals.css";
 
+const interTight = Inter_Tight({ subsets: ["latin"], variable: "--font-inter-tight", display: "swap" });
+const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap" });
+const robotoMono = Roboto_Mono({ subsets: ["latin"], variable: "--font-roboto-mono", display: "swap" });
+const doto = Doto({ subsets: ["latin"], axes: ["ROND"], variable: "--font-doto", display: "swap" });
+
 export const metadata: Metadata = {
-  title: "Sandbag — earnings markets for tokenized stocks on Base",
+  title: "Sandbag · earnings markets for tokenized stocks",
   description:
-    "Bet $1 on the number a company will report. Terms are stored onchain before trading opens; markets settle from the SEC filing, with a dispute window anyone can use. Claim in USDC or in the company's stock.",
+    "Bet $1 on the number a company will print. Prediction markets on company earnings for tokenized stocks on Base, settled from the SEC 8-K. Base Sepolia testnet.",
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en">
-      <head>
-        <link rel="preconnect" href="https://api.fontshare.com" />
-        <link href="https://api.fontshare.com/v2/css?f[]=general-sans@400,500,600&display=swap" rel="stylesheet" />
-      </head>
+    <html lang="en" className={`${interTight.variable} ${inter.variable} ${robotoMono.variable} ${doto.variable}`}>
       <body className="min-h-dvh">
         <Providers>
           <SiteNav />
           {children}
+          <SiteFooter />
         </Providers>
       </body>
     </html>
