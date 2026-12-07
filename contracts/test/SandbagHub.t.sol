@@ -96,7 +96,7 @@ contract SandbagHubTest is BaseTest {
         uint256 p = hub.priceOf(mk);
         SandbagHub.Market memory a = hub.getMarket(mk);
         vm.prank(bob);
-        uint256 shares = hub.addLiquidity(mk, 50e6, bob);
+        uint256 shares = hub.addLiquidity(mk, 50e6, 0, bob);
         SandbagHub.Market memory b = hub.getMarket(mk);
         assertEq(hub.priceOf(mk), p, "price unchanged");
         uint256 mx = a.xBal > a.yBal ? a.xBal : a.yBal;
@@ -108,7 +108,7 @@ contract SandbagHubTest is BaseTest {
 
     function test_feesAccrueToProviders_proRata() public {
         vm.prank(bob);
-        hub.addLiquidity(mk, 100e6, bob); // ~ equal shares with the curator
+        hub.addLiquidity(mk, 100e6, 0, bob); // ~ equal shares with the curator
         vm.prank(alice);
         hub.buy(mk, 0, 30e6, 0, alice);
         uint256 c = hub.pendingFees(mk, curator);
@@ -144,7 +144,7 @@ contract SandbagHubTest is BaseTest {
         uint256 yes = hub.buy(mk, 1, 10e6, 0, alice);
         vm.warp(closeAt);
         vm.prank(agent);
-        uint256 aid = court.assertValues(ev, _metrics1(EPS), _values1(1_470_000), keccak256("e"), "ipfs://e");
+        uint256 aid = court.assertValues(ev, _bothMetrics(), _bothValues(1_470_000, type(int256).min), keccak256("e"), "ipfs://e");
         vm.warp(block.timestamp + CHALLENGE);
         court.finalize(aid);
         assertEq(uint8(hub.resolve(mk)), uint8(SandbagHub.Resolution.INVALID));
@@ -167,7 +167,7 @@ contract SandbagHubTest is BaseTest {
     /// Full lifecycle: every position and every share is cashed out and the hub ends with at most dust.
     function test_lifecycle_hubIsFullyDrained() public {
         vm.prank(bob);
-        hub.addLiquidity(mk, 40e6, bob);
+        hub.addLiquidity(mk, 40e6, 0, bob);
         vm.prank(alice);
         hub.buy(mk, 1, 25e6, 0, alice);
         vm.prank(carol);

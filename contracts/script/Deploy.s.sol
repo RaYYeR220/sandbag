@@ -66,7 +66,9 @@ contract Deploy is Script {
                 vm.envOr("COURT_BOND", uint256(1e6)),
                 uint64(vm.envOr("CHALLENGE", uint256(3600))),
                 uint64(vm.envOr("ESCALATION", uint256(7200))),
-                uint64(vm.envOr("UMA_LIVENESS", uint256(7200)))
+                uint64(vm.envOr("UMA_LIVENESS", uint256(7200))),
+                // UMA's IdentifierWhitelist differs per chain: Base accepts only ASSERT_TRUTH2, Sepolia ASSERT_TRUTH
+                mainnet ? bytes32("ASSERT_TRUTH2") : bytes32("ASSERT_TRUTH")
             )
         );
         registry.setCourt(d.court);

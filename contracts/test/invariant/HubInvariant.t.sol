@@ -52,7 +52,7 @@ contract HubHandler is Test {
         address a = _actor(who);
         amount = bound(amount, 1e4, 50e6);
         vm.prank(a);
-        try hub.addLiquidity(mk, amount, a) {} catch {}
+        try hub.addLiquidity(mk, amount, 0, a) {} catch {}
     }
 
     function removeLiquidity(uint256 who, uint256 frac) external {
@@ -133,5 +133,11 @@ contract HubInvariantTest is BaseTest {
         uint256 p = hub.priceOf(mk);
         assertGt(p, 0);
         assertLt(p, 1e18);
+    }
+
+    function invariant_feesCoverPending() public view {
+        uint256 s;
+        for (uint256 i; i < actors.length; ++i) s += hub.pendingFees(mk, actors[i]);
+        assertLe(s, hub.getMarket(mk).feesHeld, "fee deficit");
     }
 }

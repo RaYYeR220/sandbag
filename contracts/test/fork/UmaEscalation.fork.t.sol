@@ -24,13 +24,10 @@ interface IERC20 {
     function balanceOf(address) external view returns (uint256);
 }
 
-/// @notice Runs the court against UMA's live OptimisticOracleV3 on Base Sepolia, including a UMA-level dispute
-///         that is decided by the network's DVM stand-in. Enable with RUN_FORK=true.
-contract UmaEscalationForkTest is Test {
-    address constant USDC = 0x036CbD53842c5426634e7929541eC2318f3dCF7e;
-    address constant OOV3 = 0x0F7fC5E6482f096380db6158f978167b57388deE;
-    address constant DVM = 0x54e38A62ED3dC88e2B80cBA50deB940580511D26;
-
+/// @notice Runs the court against UMA's live OptimisticOracleV3: on Base Sepolia including a UMA-level dispute
+///         decided by the network's DVM stand-in, and on Base mainnet with the real identifier whitelist and
+///         minimum bond. Enable with RUN_FORK=true.
+abstract contract ForkSetup is Test {
     EventRegistry registry;
     SandbagHub hub;
     ResolutionCourt court;
@@ -41,27 +38,27 @@ contract UmaEscalationForkTest is Test {
     uint256 ev;
     bool enabled;
 
-    function setUp() public {
-        enabled = vm.envOr("RUN_FORK", false);
-        if (!enabled) return;
-        vm.createSelectFork("base_sepolia");
-        registry = new EventRegistry(curator, curator);
-        hub = new SandbagHub(curator, USDC, registry);
-        court = new ResolutionCourt(registry, USDC, IOptimisticOracleV3(OOV3), 1e6, 1 hours, 2 hours, 2 hours);
+    function _deploy(string memory fork, address usdc, address oo, bytes32 identifier, uint256 funds) internal {
+        vm.createSelectFork(fork);
+        registry = new EventRegistry(curator, agent);
+        hub = new SandbagHub(curator, usdc, registry);
+        court = new ResolutionCourt(registry, usdc, IOptimisticOracleV3(oo), 1e6, 1 hours, 2 hours, 2 hours, identifier);
         vm.prank(curator);
         registry.setCourt(address(court));
 
-        address[3] memory who = [curator, agent, challenger];
+        address[4] memory who = [curator, agent, challenger, umaDisputer];
         for (uint256 i; i < who.length; ++i) {
-            deal(USDC, who[i], 1_000e6);
+            deal(usdc, who[i], funds);
             vm.startPrank(who[i]);
-            IERC20(USDC).approve(address(hub), type(uint256).max);
-            IERC20(USDC).approve(address(court), type(uint256).max);
+            IERC20(usdc).approve(address(hub), type(uint256).max);
+            IERC20(usdc).approve(address(court), type(uint256).max);
+            IERC20(usdc).approve(oo, type(uint256).max);
             vm.stopPrank();
         }
         uint64 t = uint64(block.timestamp);
         vm.startPrank(curator);
         ev = registry.createEvent(address(0xb2), "CRM", "FY2027Q3", t + 1 days, t + 1 days, t + 3 days, t + 9 days, keccak256("spec"), "ipfs://spec");
+        registry.setMetrics(ev, _one("REVENUE"));
         hub.createMarket(uint64(ev), "REVENUE", 10_300_000_000e6, t + 2 days, 100, 0, 20e6);
         vm.stopPrank();
         vm.warp(t + 1 days);
@@ -77,44 +74,85 @@ contract UmaEscalationForkTest is Test {
         a[0] = v;
     }
 
-    /// Wrong figure asserted -> disputed -> escalated to UMA -> UMA disputed -> DVM upholds the challenger.
-    function test_fork_fullDisputeThroughUmaDvm() public {
-        if (!enabled) return;
+    function _wrongAssertionEscalated() internal returns (uint256 id, bytes32 umaId) {
         vm.prank(agent);
-        uint256 id = court.assertValues(ev, _one("REVENUE"), _oneV(10_900_000_000e6), keccak256("bad"), "ipfs://bad");
+        id = court.assertValues(ev, _one("REVENUE"), _oneV(10_900_000_000e6), keccak256("bad"), "ipfs://bad");
         vm.prank(challenger);
         court.dispute(id);
-        vm.prank(challenger);
-        bytes32 umaId = court.escalate(id, _oneV(10_260_000_000e6), keccak256("8-K ex99.1"), "ipfs://good");
+        // anyone may escalate, not only the disputer
+        vm.prank(umaDisputer);
+        umaId = court.escalate(id, keccak256("8-K ex99.1"), "ipfs://good");
         assertTrue(umaId != bytes32(0));
+    }
 
-        // Someone contests the challenger's claim on UMA itself; the question goes to the DVM.
-        IOptimisticOracleV3(OOV3).disputeAssertion(umaId, umaDisputer);
+    function _reassertTruthAndSettle() internal {
+        vm.prank(agent);
+        uint256 id2 = court.assertValues(ev, _one("REVENUE"), _oneV(10_260_000_000e6), keccak256("8k"), "ipfs://8k");
+        vm.warp(block.timestamp + 1 hours);
+        court.finalize(id2);
+        (bool rep, int256 v) = registry.valueOf(ev, "REVENUE");
+        assertTrue(rep);
+        assertEq(v, 10_260_000_000e6);
+        assertEq(uint8(hub.resolve(1)), uint8(SandbagHub.Resolution.NO_WINS));
+    }
+}
+
+contract UmaEscalationSepoliaForkTest is ForkSetup {
+    address constant USDC = 0x036CbD53842c5426634e7929541eC2318f3dCF7e;
+    address constant OOV3 = 0x0F7fC5E6482f096380db6158f978167b57388deE;
+    address constant DVM = 0x54e38A62ED3dC88e2B80cBA50deB940580511D26;
+
+    function setUp() public {
+        enabled = vm.envOr("RUN_FORK", false);
+        if (enabled) _deploy("base_sepolia", USDC, OOV3, "ASSERT_TRUTH", 1_000e6);
+    }
+
+    /// Wrong figure -> disputed -> escalated -> contested on UMA -> DVM upholds the escalation -> REJECTED,
+    /// nothing settles -> the resolver re-asserts the true figure, which settles.
+    function test_fork_fullDisputeThroughUmaDvm() public {
+        if (!enabled) return;
+        (uint256 id, bytes32 umaId) = _wrongAssertionEscalated();
+        IOptimisticOracleV3(OOV3).disputeAssertion(umaId, makeAddr("someoneElse"));
         IMockOracleAncillary.QueryPoint[] memory q = IMockOracleAncillary(DVM).getPendingQueries();
         IMockOracleAncillary.QueryPoint memory last = q[q.length - 1];
         IMockOracleAncillary(DVM).pushPrice(last.identifier, last.time, last.ancillaryData, 1e18); // "true"
         IOptimisticOracleV3(OOV3).settleAssertion(umaId);
 
-        (bool rep, int256 v) = registry.valueOf(ev, "REVENUE");
-        assertTrue(rep);
-        assertEq(v, 10_260_000_000e6, "the DVM-upheld figure settles");
-        assertEq(uint8(court.getAssertion(id).state), uint8(ResolutionCourt.State.OVERTURNED));
-        assertEq(uint8(hub.resolve(1)), uint8(SandbagHub.Resolution.NO_WINS));
+        assertEq(uint8(court.getAssertion(id).state), uint8(ResolutionCourt.State.REJECTED));
+        assertEq(uint8(registry.status(ev)), uint8(IEventRegistry.Status.SCHEDULED), "nothing settled");
+        assertEq(court.bondsOwed(umaDisputer), 1e6, "escalator is credited the asserter's bond");
+        _reassertTruthAndSettle();
     }
 
-    /// Escalated claim nobody contests on UMA settles after UMA's liveness.
+    /// An escalation nobody contests on UMA rejects the assertion after UMA's liveness.
     function test_fork_escalationUncontestedOnUma() public {
         if (!enabled) return;
-        vm.prank(agent);
-        uint256 id = court.assertValues(ev, _one("REVENUE"), _oneV(10_900_000_000e6), keccak256("bad"), "ipfs://bad");
-        vm.prank(challenger);
-        court.dispute(id);
-        vm.prank(challenger);
-        bytes32 umaId = court.escalate(id, _oneV(10_260_000_000e6), keccak256("good"), "ipfs://good");
+        (uint256 id, bytes32 umaId) = _wrongAssertionEscalated();
         vm.warp(block.timestamp + 2 hours);
         IOptimisticOracleV3(OOV3).settleAssertion(umaId);
-        (, int256 v) = registry.valueOf(ev, "REVENUE");
-        assertEq(v, 10_260_000_000e6);
-        assertEq(uint8(registry.status(ev)), uint8(IEventRegistry.Status.SETTLED));
+        assertEq(uint8(court.getAssertion(id).state), uint8(ResolutionCourt.State.REJECTED));
+        _reassertTruthAndSettle();
+    }
+}
+
+/// Base mainnet: UMA only whitelists ASSERT_TRUTH2 there, and the USDC minimum bond is 500 USDC.
+contract UmaEscalationBaseForkTest is ForkSetup {
+    address constant USDC = 0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913;
+    address constant OOV3 = 0x2aBf1Bd76655de80eDB3086114315Eec75AF500c;
+
+    function setUp() public {
+        enabled = vm.envOr("RUN_FORK", false);
+        if (enabled) _deploy("base", USDC, OOV3, "ASSERT_TRUTH2", 2_000e6);
+    }
+
+    function test_fork_base_escalationAcceptedByRealOracle() public {
+        if (!enabled) return;
+        uint256 before = IERC20(USDC).balanceOf(umaDisputer);
+        (uint256 id, bytes32 umaId) = _wrongAssertionEscalated();
+        assertEq(before - IERC20(USDC).balanceOf(umaDisputer), 500e6, "escalator posts UMA's minimum bond");
+        vm.warp(block.timestamp + 2 hours);
+        IOptimisticOracleV3(OOV3).settleAssertion(umaId);
+        assertEq(uint8(court.getAssertion(id).state), uint8(ResolutionCourt.State.REJECTED));
+        _reassertTruthAndSettle();
     }
 }

@@ -37,6 +37,13 @@ contract EventRegistry is IEventRegistry, Ownable {
     mapping(uint256 => EarningsEvent) internal _events;
     mapping(uint256 => mapping(bytes32 => int256)) internal _values;
     mapping(uint256 => mapping(bytes32 => bool)) internal _reported;
+    /// keccak256(abi.encode(metrics)) of the list every assertion must state, set once before any market exists
+    mapping(uint256 => bytes32) public metricsHash;
+    mapping(uint256 => mapping(bytes32 => bool)) public hasMetric;
+
+    uint256 public constant MAX_METRICS = 8;
+    /// An asserter states that the source does not report a metric with this value.
+    int256 public constant NOT_REPORTED = type(int256).min;
 
     event CourtSet(address court);
     event GuardianSet(address guardian);
@@ -123,6 +130,18 @@ contract EventRegistry is IEventRegistry, Ownable {
         );
     }
 
+    /// @notice Fix, once, the metric list every assertion on this event must state (sorted, unique). Markets can only
+    ///         be created on listed metrics, so the list is frozen before any market can trade.
+    function setMetrics(uint256 eventId, bytes32[] calldata metrics) external onlyOwner {
+        if (_get(eventId).status != Status.SCHEDULED || metricsHash[eventId] != 0) revert NotScheduled();
+        if (metrics.length == 0 || metrics.length > MAX_METRICS) revert LengthMismatch();
+        for (uint256 i; i < metrics.length; ++i) {
+            if (i != 0 && metrics[i] <= metrics[i - 1]) revert LengthMismatch();
+            hasMetric[eventId][metrics[i]] = true;
+        }
+        metricsHash[eventId] = keccak256(abi.encode(metrics));
+    }
+
     // ---------------------------------------------------------------- lifecycle
 
     /// @notice Stop trading now, e.g. because the company filed ahead of schedule.
@@ -154,6 +173,7 @@ contract EventRegistry is IEventRegistry, Ownable {
         if (e.status != Status.SCHEDULED) revert NotScheduled();
         if (block.timestamp < e.closeTime) revert TradingStillOpen();
         for (uint256 i; i < metrics.length; ++i) {
+            if (values[i] == NOT_REPORTED) continue;
             _values[eventId][metrics[i]] = values[i];
             _reported[eventId][metrics[i]] = true;
         }

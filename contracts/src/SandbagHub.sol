@@ -123,6 +123,7 @@ contract SandbagHub is ERC6909, Ownable {
         uint256 seed
     ) external onlyOwner returns (uint256 marketId) {
         if (!registry.tradingOpen(eventId)) revert TradingClosed();
+        if (!registry.hasMetric(eventId, metric)) revert BadParams();
         if (
             horizon <= registry.closeTime(eventId) || feeBps > MAX_FEE_BPS || u0 > PmAmmMath.U_MAX
                 || u0 < -PmAmmMath.U_MAX || seed < MIN_TRADE
@@ -221,7 +222,12 @@ contract SandbagHub is ERC6909, Ownable {
 
     // ================================================================ liquidity
 
-    function addLiquidity(uint256 marketId, uint256 amount, address recipient) external returns (uint256 newShares) {
+    /// @param minShares the least shares the provider accepts, quoted off-chain from the current pool; protects a
+    ///        deposit from a pool skewed just before it lands
+    function addLiquidity(uint256 marketId, uint256 amount, uint256 minShares, address recipient)
+        external
+        returns (uint256 newShares)
+    {
         Market storage m = _tradable(marketId);
         if (amount < MIN_TRADE || m.totalShares == 0) revert TooSmall();
         collateral.safeTransferFrom(msg.sender, address(this), amount);
@@ -231,6 +237,7 @@ contract SandbagHub is ERC6909, Ownable {
         uint256 yAdd = FPM.mulDiv(amount, m.yBal, mx);
         newShares = FPM.mulDiv(amount, m.totalShares, mx);
         if (newShares == 0) revert TooSmall();
+        if (newShares < minShares) revert Slippage();
 
         _settleFees(m, marketId, recipient);
         m.L += FPM.mulDiv(m.L, amount, mx);
@@ -239,7 +246,7 @@ contract SandbagHub is ERC6909, Ownable {
         m.sets += amount;
         m.totalShares += newShares;
         sharesOf[marketId][recipient] += newShares;
-        _feeDebt[marketId][recipient] = sharesOf[marketId][recipient] * m.feePerShare / ACC;
+        _feeDebt[marketId][recipient] = sharesOf[marketId][recipient] * m.feePerShare;
         _checkSolvent(m);
 
         // Tokens the pool's current shape cannot absorb go back to the provider as positions.
@@ -260,7 +267,7 @@ contract SandbagHub is ERC6909, Ownable {
 
         uint256 total = m.totalShares;
         sharesOf[marketId][msg.sender] -= shareAmount;
-        _feeDebt[marketId][msg.sender] = sharesOf[marketId][msg.sender] * m.feePerShare / ACC;
+        _feeDebt[marketId][msg.sender] = sharesOf[marketId][msg.sender] * m.feePerShare;
         yesOut = FPM.mulDiv(m.xBal, shareAmount, total);
         noOut = FPM.mulDiv(m.yBal, shareAmount, total);
         m.L -= FPM.mulDivUp(m.L, shareAmount, total);
@@ -373,7 +380,7 @@ contract SandbagHub is ERC6909, Ownable {
 
     function pendingFees(uint256 marketId, address provider) external view returns (uint256) {
         Market storage m = _markets[marketId];
-        return sharesOf[marketId][provider] * m.feePerShare / ACC - _feeDebt[marketId][provider];
+        return (sharesOf[marketId][provider] * m.feePerShare - _feeDebt[marketId][provider]) / ACC;
     }
 
     function positionId(uint256 marketId, uint256 outcome) external pure returns (uint256) {
@@ -442,9 +449,9 @@ contract SandbagHub is ERC6909, Ownable {
     }
 
     function _settleFees(Market storage m, uint256 marketId, address provider) internal returns (uint256 owed) {
-        uint256 accrued = sharesOf[marketId][provider] * m.feePerShare / ACC;
-        owed = accrued - _feeDebt[marketId][provider];
-        _feeDebt[marketId][provider] = accrued;
+        // Debt is kept in ACC units so the sub-wei remainder is carried, never paid twice.
+        owed = (sharesOf[marketId][provider] * m.feePerShare - _feeDebt[marketId][provider]) / ACC;
+        _feeDebt[marketId][provider] += owed * ACC;
         if (owed != 0) {
             m.feesHeld -= owed;
             collateral.safeTransfer(provider, owed);

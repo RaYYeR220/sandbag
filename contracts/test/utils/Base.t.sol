@@ -17,8 +17,8 @@ abstract contract BaseTest is Test {
     ResolutionCourt internal court;
 
     address internal curator = makeAddr("curator");
-    address internal guardian = makeAddr("guardian");
     address internal agent = makeAddr("agent");
+    address internal guardian = agent; // the resolver agent is the registry's guardian
     address internal alice = makeAddr("alice");
     address internal bob = makeAddr("bob");
     address internal carol = makeAddr("carol");
@@ -44,7 +44,7 @@ abstract contract BaseTest is Test {
         uma = new MockOptimisticOracleV3(UMA_BOND);
         registry = new EventRegistry(curator, guardian);
         hub = new SandbagHub(curator, address(usdc), registry);
-        court = new ResolutionCourt(registry, address(usdc), IOptimisticOracleV3(address(uma)), BOND, CHALLENGE, ESCALATION, 2 hours);
+        court = new ResolutionCourt(registry, address(usdc), IOptimisticOracleV3(address(uma)), BOND, CHALLENGE, ESCALATION, 2 hours, "ASSERT_TRUTH");
         vm.prank(curator);
         registry.setCourt(address(court));
 
@@ -78,6 +78,20 @@ abstract contract BaseTest is Test {
             keccak256("spec"),
             "ipfs://spec"
         );
+        vm.prank(curator);
+        registry.setMetrics(id, _bothMetrics());
+    }
+
+    function _bothMetrics() internal pure returns (bytes32[] memory a) {
+        a = new bytes32[](2);
+        a[0] = EPS; // sorted ascending
+        a[1] = REVENUE;
+    }
+
+    function _bothValues(int256 eps, int256 revenue) internal pure returns (int256[] memory a) {
+        a = new int256[](2);
+        a[0] = eps;
+        a[1] = revenue;
     }
 
     /// Revenue >= $17.1B (scaled 1e6), opening at 50%, 1% fee, seeded with `seed`.
@@ -99,7 +113,7 @@ abstract contract BaseTest is Test {
     function _settleRevenue(uint256 eventId, int256 revenue) internal {
         if (block.timestamp < closeAt) vm.warp(closeAt);
         vm.prank(agent);
-        uint256 aid = court.assertValues(eventId, _metrics1(REVENUE), _values1(revenue), keccak256("evidence"), "ipfs://ev");
+        uint256 aid = court.assertValues(eventId, _bothMetrics(), _bothValues(1_470_000, revenue), keccak256("evidence"), "ipfs://ev");
         vm.warp(block.timestamp + CHALLENGE);
         court.finalize(aid);
     }

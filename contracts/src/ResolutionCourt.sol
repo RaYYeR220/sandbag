@@ -9,17 +9,21 @@ import {IOptimisticOracleV3, IOptimisticOracleV3CallbackRecipient} from "./inter
 /// @title ResolutionCourt
 /// @notice How a reported number becomes a settled outcome.
 ///
-///         1. Anyone (normally the resolver agent) asserts the figures an event's spec asks for, with a hash
-///            and URI of the evidence bundle (filing accession number, exhibit hash, the quoted rows), and
-///            posts a small bond. Trading must already be closed.
+///         1. The resolver (the registry's guardian, i.e. the Sandbag agent) asserts every figure the event's
+///            metric list names, with a hash and URI of the evidence bundle (filing accession number, exhibit
+///            hash, the quoted rows), and posts a small bond. Trading must already be closed. Only the resolver
+///            may assert, so nobody can grief an event with cheap junk assertions.
 ///         2. During the challenge window anyone can dispute by matching the bond.
-///         3. A disputer who wants to overturn the assertion escalates to UMA's Optimistic Oracle V3 with the
-///            figures they claim are correct, posting UMA's bond. UMA's own challenge period and, if needed,
-///            its DVM vote decide. The court settles whichever side UMA upholds, and the winner takes both
-///            court bonds.
+///         3. Anyone can then escalate the dispute to UMA's Optimistic Oracle V3, claiming the asserted figures
+///            are NOT what the source reports (including: not published yet), and posts UMA's bond.
+///            - UMA upholds the claim: the assertion is REJECTED, nothing settles, the escalator is credited the
+///              asserter's bond, and the resolver may assert again.
+///            - UMA rejects the claim: the asserted figures settle and the asserter takes both court bonds.
 ///         4. Unchallenged assertions, and disputes nobody escalates in time, settle as asserted.
+///         5. An event nobody settles by its deadline is voided by the registry (every market pays 0.50).
 ///
 ///         One live process per event; the registry refuses to void an event while one is open.
+///         Bonds are credited and withdrawn (pull), so a blocklisted address can never freeze settlement.
 contract ResolutionCourt is IOptimisticOracleV3CallbackRecipient, ICourtStatus {
     using SafeTransferLib for address;
 
@@ -29,13 +33,14 @@ contract ResolutionCourt is IOptimisticOracleV3CallbackRecipient, ICourtStatus {
         DISPUTED,
         ESCALATED,
         ACCEPTED, // the asserted figures were settled
-        OVERTURNED // UMA upheld the disputer's figures, which were settled instead
+        REJECTED // UMA found the asserted figures wrong; nothing was settled and a new assertion may be filed
     }
 
     struct Assertion {
         uint256 eventId;
         address asserter;
         address disputer;
+        address escalator;
         uint64 assertedAt;
         uint64 disputedAt;
         State state;
@@ -44,7 +49,6 @@ contract ResolutionCourt is IOptimisticOracleV3CallbackRecipient, ICourtStatus {
         bytes32 umaAssertionId;
         bytes32[] metrics;
         int256[] values;
-        int256[] counterValues;
         string evidenceURI;
         string counterEvidenceURI;
     }
@@ -56,11 +60,17 @@ contract ResolutionCourt is IOptimisticOracleV3CallbackRecipient, ICourtStatus {
     uint64 public immutable challengeWindow;
     uint64 public immutable escalationWindow;
     uint64 public immutable umaLiveness;
+    /// UMA price identifier for escalations. Must be on the chain's IdentifierWhitelist: ASSERT_TRUTH2 on Base
+    /// mainnet (ASSERT_TRUTH is not supported there), ASSERT_TRUTH on Base Sepolia.
+    bytes32 public immutable umaIdentifier;
 
     uint256 public assertionCount;
     mapping(uint256 => Assertion) internal _assertions;
     mapping(uint256 => uint256) public liveAssertionOf; // eventId => assertion id (0 = none)
     mapping(bytes32 => uint256) public assertionOfUma;
+    mapping(address => uint256) public bondsOwed;
+
+    uint256 public constant MAX_URI = 512;
 
     event Asserted(
         uint256 indexed assertionId,
@@ -72,9 +82,7 @@ contract ResolutionCourt is IOptimisticOracleV3CallbackRecipient, ICourtStatus {
         string evidenceURI
     );
     event Disputed(uint256 indexed assertionId, address indexed disputer);
-    event Escalated(
-        uint256 indexed assertionId, bytes32 umaAssertionId, int256[] counterValues, bytes32 evidenceHash, string evidenceURI
-    );
+    event Escalated(uint256 indexed assertionId, bytes32 umaAssertionId, bytes32 evidenceHash, string evidenceURI);
     event UmaDisputed(uint256 indexed assertionId, bytes32 umaAssertionId);
     event Finalized(uint256 indexed assertionId, uint256 indexed eventId, State outcome, address bondsTo);
 
@@ -85,9 +93,10 @@ contract ResolutionCourt is IOptimisticOracleV3CallbackRecipient, ICourtStatus {
     error WrongState();
     error WindowClosed();
     error WindowOpen();
-    error NotDisputer();
     error NotOracle();
     error UnknownAssertion();
+    error WrongMetrics();
+    error NotResolver();
 
     constructor(
         IEventRegistry registry_,
@@ -96,7 +105,8 @@ contract ResolutionCourt is IOptimisticOracleV3CallbackRecipient, ICourtStatus {
         uint256 bond_,
         uint64 challengeWindow_,
         uint64 escalationWindow_,
-        uint64 umaLiveness_
+        uint64 umaLiveness_,
+        bytes32 umaIdentifier_
     ) {
         registry = registry_;
         bondToken = bondToken_;
@@ -105,6 +115,7 @@ contract ResolutionCourt is IOptimisticOracleV3CallbackRecipient, ICourtStatus {
         challengeWindow = challengeWindow_;
         escalationWindow = escalationWindow_;
         umaLiveness = umaLiveness_;
+        umaIdentifier = umaIdentifier_;
     }
 
     // ================================================================ flow
@@ -116,10 +127,12 @@ contract ResolutionCourt is IOptimisticOracleV3CallbackRecipient, ICourtStatus {
         bytes32 evidenceHash,
         string calldata evidenceURI
     ) external returns (uint256 id) {
+        if (msg.sender != registry.guardian()) revert NotResolver();
         if (registry.status(eventId) != IEventRegistry.Status.SCHEDULED) revert EventNotOpenForResolution();
         if (registry.tradingOpen(eventId)) revert TradingStillOpen();
         if (liveAssertionOf[eventId] != 0) revert ProcessAlreadyLive();
-        if (metrics.length != values.length || metrics.length == 0) revert LengthMismatch();
+        if (metrics.length != values.length || bytes(evidenceURI).length > MAX_URI) revert LengthMismatch();
+        if (keccak256(abi.encode(metrics)) != registry.metricsHash(eventId)) revert WrongMetrics();
 
         bondToken.safeTransferFrom(msg.sender, address(this), bond);
         id = ++assertionCount;
@@ -149,19 +162,17 @@ contract ResolutionCourt is IOptimisticOracleV3CallbackRecipient, ICourtStatus {
 
     /// @notice The disputer takes the question to UMA, stating the figures they say the source reports.
     ///         The disputer pays UMA's bond and is UMA's asserter, so UMA refunds or slashes them directly.
-    function escalate(
-        uint256 id,
-        int256[] calldata counterValues,
-        bytes32 counterEvidenceHash,
-        string calldata counterEvidenceURI
-    ) external returns (bytes32 umaId) {
+    function escalate(uint256 id, bytes32 counterEvidenceHash, string calldata counterEvidenceURI)
+        external
+        returns (bytes32 umaId)
+    {
         Assertion storage a = _get(id);
         if (a.state != State.DISPUTED) revert WrongState();
-        if (msg.sender != a.disputer) revert NotDisputer();
+        // Anyone may escalate: the disputer cannot lock honest parties out by sitting on the right.
         if (block.timestamp >= a.disputedAt + escalationWindow) revert WindowClosed();
-        if (counterValues.length != a.metrics.length) revert LengthMismatch();
+        if (bytes(counterEvidenceURI).length > MAX_URI) revert LengthMismatch();
 
-        a.counterValues = counterValues;
+        a.escalator = msg.sender;
         a.counterEvidenceHash = counterEvidenceHash;
         a.counterEvidenceURI = counterEvidenceURI;
         a.state = State.ESCALATED;
@@ -179,12 +190,12 @@ contract ResolutionCourt is IOptimisticOracleV3CallbackRecipient, ICourtStatus {
             umaLiveness,
             bondToken,
             umaBond,
-            oracle.defaultIdentifier(),
+            umaIdentifier,
             bytes32(0)
         );
         a.umaAssertionId = umaId;
         assertionOfUma[umaId] = id;
-        emit Escalated(id, umaId, counterValues, counterEvidenceHash, counterEvidenceURI);
+        emit Escalated(id, umaId, counterEvidenceHash, counterEvidenceURI);
     }
 
     /// @notice Settle an assertion whose window passed unchallenged, or whose dispute was never escalated.
@@ -192,10 +203,10 @@ contract ResolutionCourt is IOptimisticOracleV3CallbackRecipient, ICourtStatus {
         Assertion storage a = _get(id);
         if (a.state == State.PENDING) {
             if (block.timestamp < a.assertedAt + challengeWindow) revert WindowOpen();
-            _settle(id, a, false, a.asserter, bond);
+            _settle(id, a, a.asserter, bond);
         } else if (a.state == State.DISPUTED) {
             if (block.timestamp < a.disputedAt + escalationWindow) revert WindowOpen();
-            _settle(id, a, false, a.asserter, 2 * bond);
+            _settle(id, a, a.asserter, 2 * bond);
         } else {
             revert WrongState();
         }
@@ -208,8 +219,17 @@ contract ResolutionCourt is IOptimisticOracleV3CallbackRecipient, ICourtStatus {
         uint256 id = assertionOfUma[umaId];
         Assertion storage a = _get(id);
         if (a.state != State.ESCALATED) revert WrongState();
-        if (assertedTruthfully) _settle(id, a, true, a.disputer, 2 * bond);
-        else _settle(id, a, false, a.asserter, 2 * bond);
+        if (assertedTruthfully) {
+            // The escalator showed the asserted figures are not what the source reports: close the process
+            // without settling anything, so a correct assertion can be filed (or the event voided at its deadline).
+            a.state = State.REJECTED;
+            liveAssertionOf[a.eventId] = 0;
+            bondsOwed[a.escalator] += bond; // the asserter's bond
+            bondsOwed[a.disputer] += bond; // the disputer's own bond back
+            emit Finalized(id, a.eventId, State.REJECTED, a.escalator);
+        } else {
+            _settle(id, a, a.asserter, 2 * bond);
+        }
     }
 
     function assertionDisputedCallback(bytes32 umaId) external {
@@ -218,6 +238,12 @@ contract ResolutionCourt is IOptimisticOracleV3CallbackRecipient, ICourtStatus {
     }
 
     // ================================================================ views
+
+    function withdrawBonds(address to) external returns (uint256 amount) {
+        amount = bondsOwed[msg.sender];
+        bondsOwed[msg.sender] = 0;
+        bondToken.safeTransfer(to, amount);
+    }
 
     function hasLiveProcess(uint256 eventId) external view returns (bool) {
         return liveAssertionOf[eventId] != 0;
@@ -234,12 +260,11 @@ contract ResolutionCourt is IOptimisticOracleV3CallbackRecipient, ICourtStatus {
 
     // ================================================================ internals
 
-    function _settle(uint256 id, Assertion storage a, bool overturned, address bondsTo, uint256 amount) internal {
-        a.state = overturned ? State.OVERTURNED : State.ACCEPTED;
+    function _settle(uint256 id, Assertion storage a, address bondsTo, uint256 amount) internal {
+        a.state = State.ACCEPTED;
         liveAssertionOf[a.eventId] = 0;
-        if (overturned) registry.settle(a.eventId, a.metrics, a.counterValues, a.counterEvidenceHash);
-        else registry.settle(a.eventId, a.metrics, a.values, a.evidenceHash);
-        bondToken.safeTransfer(bondsTo, amount);
+        registry.settle(a.eventId, a.metrics, a.values, a.evidenceHash);
+        bondsOwed[bondsTo] += amount; // pull payment: a blacklisted winner cannot block settlement
         emit Finalized(id, a.eventId, a.state, bondsTo);
     }
 
@@ -250,13 +275,10 @@ contract ResolutionCourt is IOptimisticOracleV3CallbackRecipient, ICourtStatus {
 
     function _claim(uint256 id, Assertion storage a) internal view returns (bytes memory) {
         string memory asserted;
-        string memory counter;
         for (uint256 i; i < a.metrics.length; ++i) {
             string memory m = LibString.fromSmallString(a.metrics[i]);
-            asserted = string.concat(asserted, i == 0 ? "" : ", ", m, "=", LibString.toString(a.values[i]));
-            if (a.counterValues.length > i) {
-                counter = string.concat(counter, i == 0 ? "" : ", ", m, "=", LibString.toString(a.counterValues[i]));
-            }
+            string memory v = a.values[i] == type(int256).min ? "NOT_REPORTED" : LibString.toString(a.values[i]);
+            asserted = string.concat(asserted, i == 0 ? "" : ", ", m, "=", v);
         }
         return abi.encodePacked(
             "Sandbag earnings event #",
@@ -267,9 +289,8 @@ contract ResolutionCourt is IOptimisticOracleV3CallbackRecipient, ICourtStatus {
             LibString.toString(id),
             " stated ",
             asserted,
-            ". The figures reported in the source named by the event spec are instead ",
-            counter,
-            " (all values scaled by 1e6). Evidence: ",
+            " (values scaled by 1e6). As of this assertion, these figures are NOT all what the source named by the",
+            " event spec reports (including: the source has not published them yet). Evidence: ",
             a.counterEvidenceURI,
             " sha256/keccak ",
             LibString.toHexString(uint256(a.counterEvidenceHash), 32),
