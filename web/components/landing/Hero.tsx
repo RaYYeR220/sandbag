@@ -383,7 +383,7 @@ export function HeroStage({ sc }: { sc: HeroScenario }) {
       let rx = vToX(imp) - rw / 2;
       rx = Math.max(8, Math.min(W - rw - 8, rx));
       const ry = Math.max(0, floorY - Math.max(peakH, Hmax * 0.6) - rh - (mobile ? 12 : 20));
-      const bladeTop = bladeX > rx - 16 && bladeX < rx + rw + 16 ? Math.round(ry + rh + 12) : 4;
+      const bladeTop = bladeX > rx - 4 && bladeX < rx + rw + 4 ? Math.round(ry + rh + 12) : 4;
 
       octx.putImageData(img, 0, 0);
       ctx.setTransform(1, 0, 0, 1, 0, 0);
