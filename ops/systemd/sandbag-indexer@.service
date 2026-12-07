@@ -1,5 +1,5 @@
 [Unit]
-Description=Sandbag indexer (events, markets, trades, court) and read API
+Description=Sandbag indexer and read API (%i)
 After=network-online.target
 Wants=network-online.target
 
@@ -7,8 +7,9 @@ Wants=network-online.target
 Type=simple
 User=sandbag
 WorkingDirectory=/opt/sandbag/indexer
-EnvironmentFile=/etc/sandbag/indexer.env
-ExecStart=/usr/bin/pnpm exec ponder start --schema sandbag --port 42069
+# per network: SANDBAG_CHAIN_ID, RPC_URL, LOGS_RANGE, PORT, PGLITE_DIR
+EnvironmentFile=/etc/sandbag/indexer-%i.env
+ExecStart=/usr/bin/pnpm exec ponder start --schema sandbag_%i --port ${PORT}
 Restart=always
 RestartSec=5
 

@@ -1,8 +1,9 @@
-import { erc20Abi, type Hex } from "viem";
+import { erc20Abi, parseAbi, type Hex } from "viem";
 import {
   eventRegistryAbi,
-  metricId,
   metricName,
+  NOT_REPORTED,
+  registeredMetrics,
   resolutionCourtAbi,
   sandbagHubAbi,
   specFromDataUri,
@@ -13,21 +14,24 @@ import { setMutableCacheTtl } from "../edgar/http.ts";
 import { resolveEarnings } from "../resolver.ts";
 import { resolveForPeriod } from "./period.ts";
 import { METRICS, type MetricKey, type ResolutionRecord } from "../types.ts";
-import { buildEvidence, evidenceFromUri, evidenceToChain } from "./evidence.ts";
+import { buildEvidence, evidenceToChain } from "./evidence.ts";
 
 /**
  * The resolver's operating loop. Each pass, for every scheduled event:
  *   - before close: watch EDGAR near the expected report time; if the release is already out, close trading early;
- *   - after close: read the release with both methods and, only if they agree on every figure a market needs,
- *     assert those figures to the court with the evidence bundle;
- *   - settle unchallenged assertions once their window has passed;
- *   - re-check assertions made by anyone else and dispute any that disagree with the filing;
+ *   - after close: read the release with both methods and, only if they agree on every figure in the event's
+ *     registered metric list (or both find a metric absent), assert the whole list to the court with the
+ *     evidence bundle. This agent is the only asserter the court accepts;
+ *   - settle its assertions once the challenge window passed, or once a dispute went unescalated;
+ *   - when someone escalated to UMA, settle the UMA assertion after its liveness so the court hears the outcome;
+ *     after a rejection, never re-assert the same figures on its own;
  *   - void events whose deadline passed with nothing settled.
  * Anything it cannot decide on its own is logged as NEEDS_HUMAN and left alone.
  */
 
 const STATUS = ["NONE", "SCHEDULED", "SETTLED", "INVALID"] as const;
-const STATE = ["NONE", "PENDING", "DISPUTED", "ESCALATED", "ACCEPTED", "OVERTURNED"] as const;
+const STATE = ["NONE", "PENDING", "DISPUTED", "ESCALATED", "ACCEPTED", "REJECTED"] as const;
+const ooAbi = parseAbi(["function settleAssertion(bytes32 assertionId)"]);
 const WATCH_BEFORE_REPORT = 3 * 3600;
 
 /**
@@ -60,21 +64,49 @@ async function marketsByEvent(ctx: Ctx): Promise<Map<bigint, { id: bigint; metri
   return out;
 }
 
-function figuresFor(rec: ResolutionRecord, needed: MetricKey[]): { ok: boolean; metrics: MetricKey[]; values: bigint[]; missing: MetricKey[]; disagree: MetricKey[] } {
-  const metrics: MetricKey[] = [];
+/**
+ * The figures to assert for every metric in the event's registered list. A metric both readers agree on gets its
+ * value; a metric neither reader finds in the release is stated as NOT_REPORTED (its markets resolve INVALID);
+ * anything else (one reader only, a disagreement, a metric this resolver cannot read) blocks the assertion.
+ */
+function figuresFor(rec: ResolutionRecord, registered: string[]) {
+  const metrics: Hex[] = registeredMetrics(registered);
   const values: bigint[] = [];
-  const missing: MetricKey[] = [];
-  const disagree: MetricKey[] = [];
-  for (const m of needed) {
-    const v = rec.values[m];
-    if (!v || (!v.methods.table && !v.methods.llm)) missing.push(m);
-    else if (!v.agree || !v.scaled) disagree.push(m);
-    else {
-      metrics.push(m);
+  const reported: MetricKey[] = [];
+  const missing: string[] = [];
+  const blocked: string[] = [];
+  for (const id of metrics) {
+    const name = metricName(id);
+    if (!(METRICS as readonly string[]).includes(name)) {
+      blocked.push(`${name}: not a metric this resolver reads`);
+      values.push(0n);
+      continue;
+    }
+    const v = rec.values[name as MetricKey];
+    if (!v || (!v.methods.table && !v.methods.llm)) {
+      missing.push(name);
+      values.push(NOT_REPORTED);
+    } else if (!v.agree || !v.scaled) {
+      blocked.push(`${name}: readers disagree`);
+      values.push(0n);
+    } else {
+      reported.push(name as MetricKey);
       values.push(BigInt(v.scaled));
     }
   }
-  return { ok: disagree.length === 0 && metrics.length > 0, metrics, values, missing, disagree };
+  return { ok: blocked.length === 0 && reported.length > 0, metrics, values, reported, missing, blocked };
+}
+
+/** Assertions this court already rejected for the event, as "metric=value,..." strings. */
+async function rejectedFigures(ctx: Ctx, eventId: bigint): Promise<Set<string>> {
+  const { publicClient, deployment } = ctx.c;
+  const out = new Set<string>();
+  const n = await publicClient.readContract({ address: deployment.court, abi: resolutionCourtAbi, functionName: "assertionCount" });
+  for (let i = 1n; i <= n; i++) {
+    const a = await publicClient.readContract({ address: deployment.court, abi: resolutionCourtAbi, functionName: "getAssertion", args: [i] });
+    if (a.eventId === eventId && STATE[a.state] === "REJECTED") out.add(a.values.map((v) => v.toString()).join(","));
+  }
+  return out;
 }
 
 async function send(ctx: Ctx, req: Parameters<ReturnType<typeof clients>["walletClient"]["writeContract"]>[0]) {
@@ -95,9 +127,6 @@ async function handleEvent(ctx: Ctx, eventId: bigint, markets: { id: bigint; met
     return log("NEEDS_HUMAN", "spec unreadable", { eventId: eventId.toString() });
   }
   const tag = { eventId: eventId.toString(), ticker: spec.event.ticker, period: spec.event.fiscalPeriod };
-  const needed = [...new Set(markets.map((m) => metricName(m.metric)))].filter((m): m is MetricKey =>
-    (METRICS as readonly string[]).includes(m),
-  );
 
   // ---- void after the deadline
   const live = await publicClient.readContract({ address: deployment.court, abi: resolutionCourtAbi, functionName: "liveAssertionOf", args: [eventId] });
@@ -132,11 +161,14 @@ async function handleEvent(ctx: Ctx, eventId: bigint, markets: { id: bigint; met
     });
     if (!res || res.record.status === "MISSING") return;
     if (!filedAfterCreation(ctx.c.chain.id, res.filing.acceptanceDateTime, e.createdAt)) return;
-    const f = figuresFor(res.record, needed);
-    if (!f.ok) return log("NEEDS_HUMAN", "readers disagree; not asserting", { ...tag, disagree: f.disagree, missing: f.missing });
-    if (f.missing.length) log("INFO", "metric not reported in the release; those markets will resolve INVALID", { ...tag, missing: f.missing });
+    const f = figuresFor(res.record, spec.metrics.map((m) => m.id));
+    if (!f.ok) return log("NEEDS_HUMAN", "cannot state every registered metric; not asserting", { ...tag, blocked: f.blocked, missing: f.missing });
+    if (f.missing.length) log("INFO", "metric not reported in the release; its markets will resolve INVALID", { ...tag, missing: f.missing });
+    if ((await rejectedFigures(ctx, eventId)).has(f.values.map((v) => v.toString()).join(","))) {
+      return log("NEEDS_HUMAN", "UMA rejected these exact figures before; not re-asserting them", { ...tag });
+    }
 
-    const bundle = buildEvidence(eventId, res.record, f.metrics);
+    const bundle = buildEvidence(eventId, res.record, f.reported);
     const ev = evidenceToChain(bundle);
     const bond = await publicClient.readContract({ address: deployment.court, abi: resolutionCourtAbi, functionName: "bond" });
     if (bond > 0n) {
@@ -149,14 +181,14 @@ async function handleEvent(ctx: Ctx, eventId: bigint, markets: { id: bigint; met
       address: deployment.court,
       abi: resolutionCourtAbi,
       functionName: "assertValues",
-      args: [eventId, f.metrics.map((m) => metricId(m)), f.values, ev.hash, ev.uri],
+      args: [eventId, f.metrics, f.values, ev.hash, ev.uri],
       account,
       chain: ctx.c.chain,
     });
     return log("ACT", "asserted figures from the filing", {
       ...tag,
       accession: res.filing.accession,
-      figures: Object.fromEntries(f.metrics.map((m, i) => [m, f.values[i]!.toString()])),
+      figures: Object.fromEntries(f.metrics.map((m, i) => [metricName(m), f.values[i] === NOT_REPORTED ? "NOT_REPORTED" : f.values[i]!.toString()])),
       tx: h,
     });
   }
@@ -166,47 +198,12 @@ async function handleEvent(ctx: Ctx, eventId: bigint, markets: { id: bigint; met
   const state = STATE[a.state];
   const window = await publicClient.readContract({ address: deployment.court, abi: resolutionCourtAbi, functionName: "challengeWindow" });
 
-  const mine = a.asserter.toLowerCase() === account.address.toLowerCase();
-  if (state === "PENDING" && !mine) {
-    // Watchdog for third-party assertions. Fail closed: unless the filing confirms every asserted figure AND the
-    // assertion leaves out nothing the filing reports for these markets, dispute (inside the window) or escalate
-    // to a human. We never settle a third-party assertion we could not verify.
-    const theirs = evidenceFromUri(a.evidenceURI);
-    const res = await resolveForPeriod(spec.event.ticker, spec.event.fiscalPeriod).catch(() => null);
-    const readable = !!res && res.record.status !== "MISSING" && filedAfterCreation(ctx.c.chain.id, res.filing.acceptanceDateTime, e.createdAt);
-    if (!readable) {
-      return log("NEEDS_HUMAN", "cannot verify a third-party assertion against the filing; not settling it", { ...tag, assertionId: live.toString() });
-    }
-    const asserted = new Map(a.metrics.map((mid, i) => [metricName(mid), a.values[i]!] as const));
-    const problems: string[] = [];
-    for (const [name, value] of asserted) {
-      const v = res!.record.values[name as MetricKey];
-      if (!v?.agree || !v.scaled) problems.push(`${name}: not confirmed by the filing`);
-      else if (BigInt(v.scaled) !== value) problems.push(`${name}: asserted ${value}, filing ${v.scaled}`);
-    }
-    for (const name of needed) {
-      const v = res!.record.values[name];
-      if (v?.agree && v.scaled && !asserted.has(name)) problems.push(`${name}: reported in the filing but left out`);
-    }
-    if (problems.length) {
-      if (ctx.now < BigInt(a.assertedAt) + BigInt(window)) {
-        const bond = await publicClient.readContract({ address: deployment.court, abi: resolutionCourtAbi, functionName: "bond" });
-        if (bond > 0n) await send(ctx, { address: deployment.bondToken, abi: erc20Abi, functionName: "approve", args: [deployment.court, bond], account, chain: ctx.c.chain });
-        const h = await send(ctx, { address: deployment.court, abi: resolutionCourtAbi, functionName: "dispute", args: [live], account, chain: ctx.c.chain });
-        return log("NEEDS_HUMAN", "disputed a third-party assertion; escalate to UMA with the filing's figures", {
-          ...tag,
-          assertionId: live.toString(),
-          problems,
-          theirAccession: theirs?.source.accession,
-          ourAccession: res!.filing.accession,
-          tx: h,
-        });
-      }
-      return log("NEEDS_HUMAN", "third-party assertion disagrees with the filing but the window has closed", { ...tag, problems });
-    }
+  if (a.asserter.toLowerCase() !== account.address.toLowerCase()) {
+    // Only the guardian may assert; a foreign asserter means the guardian was rotated. Leave it to a human.
+    return log("NEEDS_HUMAN", "live assertion from another resolver address", { ...tag, assertionId: live.toString(), asserter: a.asserter });
   }
 
-  // Settle our own assertions, and third-party ones only after the checks above found nothing wrong.
+  // Settle our own assertion once its challenge window has passed.
   if (state === "PENDING" && ctx.now >= BigInt(a.assertedAt) + BigInt(window)) {
     const h = await send(ctx, { address: deployment.court, abi: resolutionCourtAbi, functionName: "finalize", args: [live], account, chain: ctx.c.chain });
     log("ACT", "settled after an unchallenged window", { ...tag, assertionId: live.toString(), tx: h });
@@ -221,7 +218,24 @@ async function handleEvent(ctx: Ctx, eventId: bigint, markets: { id: bigint; met
       const h = await send(ctx, { address: deployment.court, abi: resolutionCourtAbi, functionName: "finalize", args: [live], account, chain: ctx.c.chain });
       return log("ACT", "dispute was not escalated in time; original figures settled", { ...tag, tx: h });
     }
-    return log("NEEDS_HUMAN", "assertion disputed; waiting for escalation window", { ...tag, assertionId: live.toString() });
+    return log("INFO", "assertion disputed; waiting for the escalation window", { ...tag, assertionId: live.toString() });
+  }
+  if (state === "ESCALATED") {
+    // Someone told UMA our figures are not what the filing reports. A human decides whether to contest it on UMA;
+    // once UMA's liveness has passed (or its vote is in), anyone may settle, and the court hears the result.
+    const oracle = await publicClient.readContract({ address: deployment.court, abi: resolutionCourtAbi, functionName: "oracle" });
+    try {
+      await publicClient.simulateContract({ account, address: oracle, abi: ooAbi, functionName: "settleAssertion", args: [a.umaAssertionId] });
+    } catch {
+      return log("NEEDS_HUMAN", "our assertion was escalated to UMA; review it and contest on UMA if the figures are right", {
+        ...tag,
+        assertionId: live.toString(),
+        umaAssertionId: a.umaAssertionId,
+        counterEvidence: a.counterEvidenceURI.slice(0, 200),
+      });
+    }
+    const h = await send(ctx, { address: oracle, abi: ooAbi, functionName: "settleAssertion", args: [a.umaAssertionId], account, chain: ctx.c.chain });
+    return log("ACT", "settled the UMA escalation; the court applied UMA's answer", { ...tag, assertionId: live.toString(), tx: h });
   }
 }
 

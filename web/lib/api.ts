@@ -70,13 +70,13 @@ export interface AssertionRow {
   values: string[];
   evidenceHash: `0x${string}`;
   evidenceURI: string;
-  state: "PENDING" | "DISPUTED" | "ESCALATED" | "ACCEPTED" | "OVERTURNED";
+  state: "PENDING" | "DISPUTED" | "ESCALATED" | "ACCEPTED" | "REJECTED";
   assertedAt: number;
   assertedTx: `0x${string}`;
   disputer: `0x${string}` | null;
   disputedAt: number | null;
   umaAssertionId: `0x${string}` | null;
-  counterValues: string[] | null;
+  escalator: `0x${string}` | null;
   counterEvidenceURI: string | null;
   finalizedAt: number | null;
   finalizedTx: `0x${string}` | null;

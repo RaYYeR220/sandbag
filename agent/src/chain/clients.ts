@@ -46,7 +46,8 @@ export function clients(role: "curator" | "agent") {
   const { chainId, deployment } = network();
   const chain = chainId === 8453 ? base : baseSepolia;
   const rpc = process.env.RPC_URL ?? secret(chainId === 8453 ? "SANDBAG_RPC_BASE" : "SANDBAG_RPC_SEPOLIA");
-  const keyName = role === "curator" ? "SANDBAG_DEPLOYER_PK" : "SANDBAG_AGENT_PK";
+  // SANDBAG_CURATOR_KEY names another secret to act as curator (e.g. the testnet demo curator)
+  const keyName = role === "curator" ? (process.env.SANDBAG_CURATOR_KEY ?? "SANDBAG_DEPLOYER_PK") : "SANDBAG_AGENT_PK";
   const pk = secret(keyName) as Hex | undefined;
   if (!pk) throw new Error(`missing ${keyName}`);
   const account = privateKeyToAccount(pk);

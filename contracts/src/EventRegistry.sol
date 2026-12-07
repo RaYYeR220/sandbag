@@ -46,6 +46,7 @@ contract EventRegistry is IEventRegistry, Ownable {
     int256 public constant NOT_REPORTED = type(int256).min;
 
     event CourtSet(address court);
+    event MetricsSet(uint256 indexed eventId, bytes32[] metrics);
     event GuardianSet(address guardian);
     event EventCreated(
         uint256 indexed eventId,
@@ -140,6 +141,7 @@ contract EventRegistry is IEventRegistry, Ownable {
             hasMetric[eventId][metrics[i]] = true;
         }
         metricsHash[eventId] = keccak256(abi.encode(metrics));
+        emit MetricsSet(eventId, metrics);
     }
 
     // ---------------------------------------------------------------- lifecycle

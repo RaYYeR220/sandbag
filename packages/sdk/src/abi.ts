@@ -19,6 +19,32 @@ export const eventRegistryAbi = [
   },
   {
     "type": "function",
+    "name": "MAX_METRICS",
+    "inputs": [],
+    "outputs": [
+      {
+        "name": "",
+        "type": "uint256",
+        "internalType": "uint256"
+      }
+    ],
+    "stateMutability": "view"
+  },
+  {
+    "type": "function",
+    "name": "NOT_REPORTED",
+    "inputs": [],
+    "outputs": [
+      {
+        "name": "",
+        "type": "int256",
+        "internalType": "int256"
+      }
+    ],
+    "stateMutability": "view"
+  },
+  {
+    "type": "function",
     "name": "cancelOwnershipHandover",
     "inputs": [],
     "outputs": [],
@@ -278,6 +304,49 @@ export const eventRegistryAbi = [
   },
   {
     "type": "function",
+    "name": "hasMetric",
+    "inputs": [
+      {
+        "name": "",
+        "type": "uint256",
+        "internalType": "uint256"
+      },
+      {
+        "name": "",
+        "type": "bytes32",
+        "internalType": "bytes32"
+      }
+    ],
+    "outputs": [
+      {
+        "name": "",
+        "type": "bool",
+        "internalType": "bool"
+      }
+    ],
+    "stateMutability": "view"
+  },
+  {
+    "type": "function",
+    "name": "metricsHash",
+    "inputs": [
+      {
+        "name": "",
+        "type": "uint256",
+        "internalType": "uint256"
+      }
+    ],
+    "outputs": [
+      {
+        "name": "",
+        "type": "bytes32",
+        "internalType": "bytes32"
+      }
+    ],
+    "stateMutability": "view"
+  },
+  {
+    "type": "function",
     "name": "owner",
     "inputs": [],
     "outputs": [
@@ -343,6 +412,24 @@ export const eventRegistryAbi = [
         "name": "guardian_",
         "type": "address",
         "internalType": "address"
+      }
+    ],
+    "outputs": [],
+    "stateMutability": "nonpayable"
+  },
+  {
+    "type": "function",
+    "name": "setMetrics",
+    "inputs": [
+      {
+        "name": "eventId",
+        "type": "uint256",
+        "internalType": "uint256"
+      },
+      {
+        "name": "metrics",
+        "type": "bytes32[]",
+        "internalType": "bytes32[]"
       }
     ],
     "outputs": [],
@@ -614,6 +701,25 @@ export const eventRegistryAbi = [
   },
   {
     "type": "event",
+    "name": "MetricsSet",
+    "inputs": [
+      {
+        "name": "eventId",
+        "type": "uint256",
+        "indexed": true,
+        "internalType": "uint256"
+      },
+      {
+        "name": "metrics",
+        "type": "bytes32[]",
+        "indexed": false,
+        "internalType": "bytes32[]"
+      }
+    ],
+    "anonymous": false
+  },
+  {
+    "type": "event",
     "name": "OwnershipHandoverCanceled",
     "inputs": [
       {
@@ -842,6 +948,11 @@ export const sandbagHubAbi = [
       },
       {
         "name": "amount",
+        "type": "uint256",
+        "internalType": "uint256"
+      },
+      {
+        "name": "minShares",
         "type": "uint256",
         "internalType": "uint256"
       },
@@ -2373,9 +2484,27 @@ export const resolutionCourtAbi = [
         "name": "umaLiveness_",
         "type": "uint64",
         "internalType": "uint64"
+      },
+      {
+        "name": "umaIdentifier_",
+        "type": "bytes32",
+        "internalType": "bytes32"
       }
     ],
     "stateMutability": "nonpayable"
+  },
+  {
+    "type": "function",
+    "name": "MAX_URI",
+    "inputs": [],
+    "outputs": [
+      {
+        "name": "",
+        "type": "uint256",
+        "internalType": "uint256"
+      }
+    ],
+    "stateMutability": "view"
   },
   {
     "type": "function",
@@ -2507,6 +2636,25 @@ export const resolutionCourtAbi = [
   },
   {
     "type": "function",
+    "name": "bondsOwed",
+    "inputs": [
+      {
+        "name": "",
+        "type": "address",
+        "internalType": "address"
+      }
+    ],
+    "outputs": [
+      {
+        "name": "",
+        "type": "uint256",
+        "internalType": "uint256"
+      }
+    ],
+    "stateMutability": "view"
+  },
+  {
+    "type": "function",
     "name": "challengeWindow",
     "inputs": [],
     "outputs": [
@@ -2558,11 +2706,6 @@ export const resolutionCourtAbi = [
         "name": "id",
         "type": "uint256",
         "internalType": "uint256"
-      },
-      {
-        "name": "counterValues",
-        "type": "int256[]",
-        "internalType": "int256[]"
       },
       {
         "name": "counterEvidenceHash",
@@ -2642,6 +2785,11 @@ export const resolutionCourtAbi = [
             "internalType": "address"
           },
           {
+            "name": "escalator",
+            "type": "address",
+            "internalType": "address"
+          },
+          {
             "name": "assertedAt",
             "type": "uint64",
             "internalType": "uint64"
@@ -2678,11 +2826,6 @@ export const resolutionCourtAbi = [
           },
           {
             "name": "values",
-            "type": "int256[]",
-            "internalType": "int256[]"
-          },
-          {
-            "name": "counterValues",
             "type": "int256[]",
             "internalType": "int256[]"
           },
@@ -2767,6 +2910,19 @@ export const resolutionCourtAbi = [
   },
   {
     "type": "function",
+    "name": "umaIdentifier",
+    "inputs": [],
+    "outputs": [
+      {
+        "name": "",
+        "type": "bytes32",
+        "internalType": "bytes32"
+      }
+    ],
+    "stateMutability": "view"
+  },
+  {
+    "type": "function",
     "name": "umaLiveness",
     "inputs": [],
     "outputs": [
@@ -2777,6 +2933,25 @@ export const resolutionCourtAbi = [
       }
     ],
     "stateMutability": "view"
+  },
+  {
+    "type": "function",
+    "name": "withdrawBonds",
+    "inputs": [
+      {
+        "name": "to",
+        "type": "address",
+        "internalType": "address"
+      }
+    ],
+    "outputs": [
+      {
+        "name": "amount",
+        "type": "uint256",
+        "internalType": "uint256"
+      }
+    ],
+    "stateMutability": "nonpayable"
   },
   {
     "type": "event",
@@ -2863,12 +3038,6 @@ export const resolutionCourtAbi = [
         "internalType": "bytes32"
       },
       {
-        "name": "counterValues",
-        "type": "int256[]",
-        "indexed": false,
-        "internalType": "int256[]"
-      },
-      {
         "name": "evidenceHash",
         "type": "bytes32",
         "indexed": false,
@@ -2945,12 +3114,12 @@ export const resolutionCourtAbi = [
   },
   {
     "type": "error",
-    "name": "NotDisputer",
+    "name": "NotOracle",
     "inputs": []
   },
   {
     "type": "error",
-    "name": "NotOracle",
+    "name": "NotResolver",
     "inputs": []
   },
   {
@@ -2976,6 +3145,11 @@ export const resolutionCourtAbi = [
   {
     "type": "error",
     "name": "WindowOpen",
+    "inputs": []
+  },
+  {
+    "type": "error",
+    "name": "WrongMetrics",
     "inputs": []
   },
   {

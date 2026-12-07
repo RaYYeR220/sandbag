@@ -9,5 +9,5 @@ export const positionId = (marketId: bigint, outcome: 0 | 1): bigint => (marketI
 
 export const RESOLUTION = ["UNRESOLVED", "NO_WINS", "YES_WINS", "INVALID"] as const;
 export const EVENT_STATUS = ["NONE", "SCHEDULED", "SETTLED", "INVALID"] as const;
-export const ASSERTION_STATE = ["NONE", "PENDING", "DISPUTED", "ESCALATED", "ACCEPTED", "OVERTURNED"] as const;
+export const ASSERTION_STATE = ["NONE", "PENDING", "DISPUTED", "ESCALATED", "ACCEPTED", "REJECTED"] as const;
 

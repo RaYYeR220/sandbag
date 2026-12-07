@@ -7,7 +7,6 @@ import { mkdir, readFile, stat, writeFile } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
-export const DEFAULT_SEC_USER_AGENT = "Sandbag Research RaYYeR220";
 
 const AGENT_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..", "..");
 export const CACHE_DIR = process.env.SANDBAG_CACHE_DIR ?? join(AGENT_ROOT, ".cache");
@@ -35,8 +34,13 @@ export function secStats(): { networkRequests: number; cacheHits: number } {
   return { networkRequests, cacheHits };
 }
 
+/** SEC EDGAR refuses (403) any client whose User-Agent does not name an organisation and a contact email. */
 function userAgent(): string {
-  return process.env.SEC_USER_AGENT?.trim() || DEFAULT_SEC_USER_AGENT;
+  const ua = process.env.SEC_USER_AGENT?.trim();
+  if (!ua || !/\S+@\S+\.\S+/.test(ua)) {
+    throw new Error('SEC_USER_AGENT must be "<organisation> <contact email>"; SEC EDGAR refuses requests without a contact.');
+  }
+  return ua;
 }
 
 async function takeSlot(): Promise<void> {

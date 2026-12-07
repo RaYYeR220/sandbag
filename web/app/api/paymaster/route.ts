@@ -58,13 +58,13 @@ const hubAbi = parseAbi([
   "function redeem(uint256,address)",
   "function split(uint256,uint256,address)",
   "function merge(uint256,uint256,address)",
-  "function addLiquidity(uint256,uint256,address)",
+  "function addLiquidity(uint256,uint256,uint256,address)",
   "function removeLiquidity(uint256,uint256,address)",
   "function claimFees(uint256)",
   "function resolve(uint256)",
 ]);
 const tokenAbi = parseAbi(["function approve(address,uint256)", "function faucet(address)"]);
-const courtAbi = parseAbi(["function dispute(uint256)", "function finalize(uint256)"]);
+const courtAbi = parseAbi(["function dispute(uint256)", "function finalize(uint256)", "function withdrawBonds(address)"]);
 
 type Op = {
   sender: Address;
@@ -183,8 +183,9 @@ function callAllowed(sender: Address, c: { target: Address; data: Hex; value: bi
       return same(c.target, addresses.collateral) && same(d.args[0], sender);
     }
     if (same(c.target, addresses.court)) {
-      decodeFunctionData({ abi: courtAbi, data: c.data });
-      return true;
+      const d = decodeFunctionData({ abi: courtAbi, data: c.data });
+      // bonds may only be withdrawn to the sender itself
+      return d.functionName === "withdrawBonds" ? same(d.args[0] as Address, sender) : true;
     }
   } catch {
     return false;

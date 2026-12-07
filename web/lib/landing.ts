@@ -217,7 +217,7 @@ export async function loadLanding(now = Math.floor(Date.now() / 1000)): Promise<
   let featured: FeaturedSettlement | null = null;
   let hero: HeroScenario | null = null;
   for (const { d, spec, guide } of scored) {
-    const assertion = [...d.assertions].reverse().find((a) => a.state === "ACCEPTED" || a.state === "OVERTURNED") ?? d.assertions.at(-1);
+    const assertion = [...d.assertions].reverse().find((a) => a.state === "ACCEPTED") ?? d.assertions.at(-1);
     if (!assertion) continue;
     const text = decodeEvidence(assertion.evidenceURI);
     const bundle = text ? parseEvidence(text) : null;

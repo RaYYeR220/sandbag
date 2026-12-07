@@ -106,13 +106,13 @@ export const assertion = onchainTable(
     values: t.bigint().array().notNull(),
     evidenceHash: t.hex().notNull(),
     evidenceURI: t.text().notNull(),
-    state: t.text().notNull(), // PENDING | DISPUTED | ESCALATED | ACCEPTED | OVERTURNED
+    state: t.text().notNull(), // PENDING | DISPUTED | ESCALATED | ACCEPTED | REJECTED
     assertedAt: t.integer().notNull(),
     assertedTx: t.hex().notNull(),
     disputer: t.hex(),
     disputedAt: t.integer(),
     umaAssertionId: t.hex(),
-    counterValues: t.bigint().array(),
+    escalator: t.hex(),
     counterEvidenceURI: t.text(),
     finalizedAt: t.integer(),
     finalizedTx: t.hex(),

@@ -6,6 +6,7 @@ import {
   eventRegistryAbi,
   eventSpec,
   metricId,
+  registeredMetrics,
   sandbagHubAbi,
   specFromDataUri,
   specHash,
@@ -84,7 +85,7 @@ function buildSpec(r: Replay, now: number): EventSpec {
     rules: {
       missingMetric: "A figure missing from the release resolves the market INVALID: every position redeems at $0.50.",
       delay: "The deadline can be pushed back once, never past maxDeadline; after that anyone can void the event.",
-      dispute: "Figures are asserted with evidence; anyone can dispute in the challenge window and escalate to UMA's Optimistic Oracle V3.",
+      dispute: "The Sandbag resolver asserts every listed figure to the court with an evidence bundle and a bond. Anyone can dispute within the challenge window by matching the bond, and anyone can then escalate to UMA's Optimistic Oracle V3 claiming the figures are not what the release reports; if UMA agrees, the assertion is rejected and nothing settles until a correct one is posted. An event not settled by its deadline is voided and every position redeems at 0.50.",
       invalid: "Trading closes before settlement starts.",
     },
     notes: [`Replay of a release that is already public, run on Base Sepolia to show the full cycle in a few minutes.`],
@@ -138,6 +139,14 @@ export async function POST() {
   const ev = parseEventLogs({ abi: eventRegistryAbi, logs: created.logs, eventName: "EventCreated" })[0];
   if (!ev) return NextResponse.json({ error: "event not created" }, { status: 500 });
   const eventId = ev.args.eventId;
+  await send({
+    address: addresses.registry,
+    abi: eventRegistryAbi,
+    functionName: "setMetrics",
+    args: [eventId, registeredMetrics(spec.metrics.map((m) => m.id))],
+    account,
+    chain: baseSepolia,
+  });
 
   const need = SEED * BigInt(spec.markets.length);
   const bal = await publicClient.readContract({ address: addresses.collateral, abi: erc20Abi, functionName: "balanceOf", args: [account.address] });

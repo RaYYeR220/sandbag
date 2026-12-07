@@ -4,6 +4,7 @@ import {
   eventRegistryAbi,
   eventSpec,
   metricId,
+  registeredMetrics,
   sandbagHubAbi,
   specHash,
   specToDataUri,
@@ -56,6 +57,11 @@ export async function createFromSpec(path: string, opts: CreateOptions) {
   if (!created) throw new Error("EventCreated not found");
   const eventId = created.args.eventId;
   console.log(`event #${eventId} created in ${tx}`);
+
+  // Freeze the metric list every assertion must state before any market exists.
+  const metrics = registeredMetrics(spec.metrics.map((m) => m.id));
+  const mt = await walletClient.writeContract({ address: deployment.registry, abi: eventRegistryAbi, functionName: "setMetrics", args: [eventId, metrics] });
+  await publicClient.waitForTransactionReceipt({ hash: mt });
 
   const total = opts.seedPerMarket * BigInt(spec.markets.length);
   const allowance = await publicClient.readContract({

@@ -17,7 +17,7 @@ if (!d) throw new Error(`no deployment for chain ${chainId}; run the deploy scri
 const chain = chainId === 8453 ? "base" : "baseSepolia";
 
 export default createConfig({
-  database: process.env.DATABASE_URL ? { kind: "postgres", connectionString: process.env.DATABASE_URL } : { kind: "pglite" },
+  database: process.env.DATABASE_URL ? { kind: "postgres", connectionString: process.env.DATABASE_URL } : { kind: "pglite", directory: process.env.PGLITE_DIR },
   chains: {
     [chain]: {
       id: chainId,

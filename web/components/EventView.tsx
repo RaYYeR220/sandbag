@@ -243,8 +243,8 @@ function Resolution({ data, now, challengeWindow }: { data: EventDetail; now: nu
           ? "Disputed — waiting for escalation to UMA"
           : last?.state === "ESCALATED"
             ? "Escalated to UMA's Optimistic Oracle"
-            : last?.state === "OVERTURNED"
-              ? "Overturned by UMA — the disputer's figures settled"
+            : last?.state === "REJECTED"
+              ? "Rejected by UMA — the resolver must post the figures again"
               : "Challenge window",
       detail:
         last && last.state === "PENDING"

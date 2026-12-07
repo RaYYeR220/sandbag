@@ -5,7 +5,7 @@ import type { Hex } from "viem";
 
 const ZERO = "0x0000000000000000000000000000000000000000";
 const RESOLUTION = ["UNRESOLVED", "NO_WINS", "YES_WINS", "INVALID"] as const;
-const COURT_STATE = ["NONE", "PENDING", "DISPUTED", "ESCALATED", "ACCEPTED", "OVERTURNED"] as const;
+const COURT_STATE = ["NONE", "PENDING", "DISPUTED", "ESCALATED", "ACCEPTED", "REJECTED"] as const;
 /**
  * ERC-8021 attribution. Plain transactions end with the app's suffix; smart-wallet batches carry it inside the
  * user operation, so look for our exact suffix anywhere in the calldata (fall back to the generic marker).
@@ -247,7 +247,7 @@ ponder.on("ResolutionCourt:Escalated", async ({ event, context }) => {
   await context.db.update(assertion, { id: event.args.assertionId }).set({
     state: "ESCALATED",
     umaAssertionId: event.args.umaAssertionId,
-    counterValues: [...event.args.counterValues],
+    escalator: event.transaction.from,
     counterEvidenceURI: event.args.evidenceURI,
   });
 });

@@ -8,6 +8,18 @@ export function metricId(metric: MetricId | string): Hex {
   return stringToHex(metric, { size: 32 });
 }
 
+/**
+ * The metric list an event is registered with (EventRegistry.setMetrics) and every assertion must state:
+ * the spec's metric ids as bytes32, unique, sorted ascending.
+ */
+export function registeredMetrics(ids: readonly string[]): Hex[] {
+  const set = [...new Set(ids.map((m) => metricId(m).toLowerCase() as Hex))];
+  return set.sort((a, b) => (BigInt(a) < BigInt(b) ? -1 : BigInt(a) > BigInt(b) ? 1 : 0));
+}
+
+/** Value an asserter states for a listed metric the source does not report (EventRegistry.NOT_REPORTED). */
+export const NOT_REPORTED = -(2n ** 255n);
+
 export function metricName(id: Hex): string {
   return hexToString(id, { size: 32 }).replace(/\0+$/, "");
 }

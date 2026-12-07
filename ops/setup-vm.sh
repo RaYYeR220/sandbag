@@ -64,17 +64,24 @@ done
 # Ponder rewrites its generated type file on start
 touch "$APP/indexer/ponder-env.d.ts" && chown sandbag:sandbag "$APP/indexer/ponder-env.d.ts"
 
-# 5. units from the root-owned tree (regular files only)
-for u in sandbag-indexer sandbag-resolver; do
+# 5. template units from the root-owned tree (regular files only); one instance per network env file:
+#    /etc/sandbag/indexer-<net>.env + /etc/sandbag/resolver-<net>.env  ->  sandbag-indexer@<net>, sandbag-resolver@<net>
+for u in sandbag-indexer@ sandbag-resolver@; do
   f="$APP/ops/systemd/$u.service"
   [ -f "$f" ] && [ ! -L "$f" ] || { echo "unit $f missing or not a regular file"; exit 1; }
   install -m 0644 -o root -g root "$f" /etc/systemd/system/
 done
-for f in indexer resolver; do
-  [ -f /etc/sandbag/$f.env ] || { echo "missing /etc/sandbag/$f.env (see ops/env.example)"; exit 1; }
-  chmod 0600 /etc/sandbag/$f.env
-  chown sandbag:sandbag /etc/sandbag/$f.env
-done
 systemctl daemon-reload
-systemctl enable --now sandbag-indexer sandbag-resolver
-systemctl --no-pager status sandbag-indexer sandbag-resolver | head -20
+nets=0
+for env in /etc/sandbag/indexer-*.env; do
+  [ -f "$env" ] || continue
+  net="${env#/etc/sandbag/indexer-}"; net="${net%.env}"
+  [ -f "/etc/sandbag/resolver-$net.env" ] || { echo "missing /etc/sandbag/resolver-$net.env (see ops/env.example)"; exit 1; }
+  for f in "$env" "/etc/sandbag/resolver-$net.env"; do chmod 0600 "$f"; chown sandbag:sandbag "$f"; done
+  mkdir -p "$APP/indexer/.ponder/$net" && chown sandbag:sandbag "$APP/indexer/.ponder/$net"
+  systemctl enable "sandbag-indexer@$net" "sandbag-resolver@$net"
+  systemctl restart "sandbag-indexer@$net" "sandbag-resolver@$net"
+  nets=$((nets + 1))
+done
+[ "$nets" -gt 0 ] || { echo "no /etc/sandbag/indexer-<net>.env found (see ops/env.example)"; exit 1; }
+systemctl --no-pager status 'sandbag-*' | head -40

@@ -1,5 +1,5 @@
 [Unit]
-Description=Sandbag resolver loop (EDGAR watch, assert, settle, watchdog)
+Description=Sandbag resolver loop: EDGAR watch, assert, settle, watchdog (%i)
 After=network-online.target
 Wants=network-online.target
 
@@ -7,7 +7,7 @@ Wants=network-online.target
 Type=simple
 User=sandbag
 WorkingDirectory=/opt/sandbag/agent
-EnvironmentFile=/etc/sandbag/resolver.env
+EnvironmentFile=/etc/sandbag/resolver-%i.env
 ExecStart=/usr/bin/pnpm exec tsx src/ops/loop.ts
 Restart=always
 RestartSec=10
