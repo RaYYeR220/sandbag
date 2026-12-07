@@ -21,7 +21,8 @@ export default createConfig({
   chains: {
     [chain]: {
       id: chainId,
-      rpc: process.env.RPC_URL ?? (chainId === 8453 ? "https://mainnet.base.org" : "https://sepolia.base.org"),
+      // comma-separated list: the first is primary, the rest are fallbacks
+      rpc: (process.env.RPC_URL ?? (chainId === 8453 ? "https://base-rpc.publicnode.com" : "https://base-sepolia-rpc.publicnode.com")).split(",").map((s) => s.trim()),
       pollingInterval: 1_000,
       ethGetLogsBlockRange: Number(process.env.LOGS_RANGE ?? 9_000),
     },
