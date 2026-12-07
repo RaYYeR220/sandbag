@@ -44,6 +44,15 @@ contract Deploy is Script {
         d.bondToken = mainnet ? USDC_BASE : USDC_SEPOLIA;
         d.oo = mainnet ? OOV3_BASE : OOV3_SEPOLIA;
 
+        if (mainnet) {
+            // Testnet deployments run with no bond and short windows so anyone can try a dispute in minutes.
+            // Mainnet must never: a real bond and windows of at least an hour.
+            require(vm.envOr("COURT_BOND", uint256(1e6)) >= 1e6, "mainnet: COURT_BOND < 1 USDC");
+            require(vm.envOr("CHALLENGE", uint256(3600)) >= 3600, "mainnet: CHALLENGE < 1h");
+            require(vm.envOr("ESCALATION", uint256(7200)) >= 3600, "mainnet: ESCALATION < 1h");
+            require(vm.envOr("UMA_LIVENESS", uint256(7200)) >= 3600, "mainnet: UMA_LIVENESS < 1h");
+        }
+
         vm.startBroadcast(pk);
         d.collateral = mainnet ? USDC_BASE : address(new TestUSD(d.owner));
         EventRegistry registry = new EventRegistry(d.owner, d.guardian);
