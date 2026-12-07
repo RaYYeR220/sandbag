@@ -61,6 +61,9 @@ for d in indexer/.ponder indexer/generated agent/.cache; do
   chown -R sandbag:sandbag "$APP/$d"
 done
 
+# Ponder rewrites its generated type file on start
+touch "$APP/indexer/ponder-env.d.ts" && chown sandbag:sandbag "$APP/indexer/ponder-env.d.ts"
+
 # 5. units from the root-owned tree (regular files only)
 for u in sandbag-indexer sandbag-resolver; do
   f="$APP/ops/systemd/$u.service"
