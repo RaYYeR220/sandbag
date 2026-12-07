@@ -1,0 +1,11 @@
+contracts
+ops
+agent/.cache
+agent/eval
+agent/specs
+indexer/.ponder
+indexer/generated
+web/.next
+**/node_modules
+.env*
+**/.env*
