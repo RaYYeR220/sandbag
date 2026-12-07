@@ -1,6 +1,6 @@
 "use client";
 
-import { getCapabilities, sendCalls, sendTransaction, waitForCallsStatus, waitForTransactionReceipt } from "wagmi/actions";
+import { getAccount, getCapabilities, sendCalls, sendTransaction, switchChain, waitForCallsStatus, waitForTransactionReceipt } from "wagmi/actions";
 import { concatHex, type Address, type Hex } from "viem";
 import { wagmiConfig } from "./wagmi";
 import { chain, DATA_SUFFIX, GAS_SPONSORED } from "./config";
@@ -24,6 +24,8 @@ export interface TxResult {
  * - everything else: one transaction per call with the builder code appended to calldata.
  */
 export async function execute(account: Address, calls: Call[]): Promise<TxResult> {
+  // Browser wallets may sit on another network: ask them to switch to the app's chain first.
+  if (getAccount(wagmiConfig).chainId !== chain.id) await switchChain(wagmiConfig, { chainId: chain.id });
   let caps: Record<string, { status?: string; supported?: boolean }> | undefined;
   try {
     const all = (await getCapabilities(wagmiConfig, { account, chainId: chain.id })) as unknown as Record<
