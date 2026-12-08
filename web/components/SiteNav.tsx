@@ -36,7 +36,8 @@ export function SiteNav() {
   return (
     <header className={`site-nav${scrolled ? " scrolled" : ""}${landing ? " is-landing" : ""}`}>
       <div className="wrap nav-row">
-        <Link className="brand" href="/" aria-label="Sandbag home">
+        {/* no prefetch: prefetching the landing preloads its stylesheet on app pages, which then sits unused (console warning) */}
+        <Link className="brand" href="/" aria-label="Sandbag home" prefetch={false}>
           <BrandMark />
           Sandbag
         </Link>

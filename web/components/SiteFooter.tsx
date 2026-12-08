@@ -8,7 +8,7 @@ export function SiteFooter() {
       <div className="wrap">
         <div className="fgrid">
           <div>
-            <Link className="brand" href="/" aria-label="Sandbag home">
+            <Link className="brand" href="/" aria-label="Sandbag home" prefetch={false}>
               <BrandMark />
               Sandbag
             </Link>
@@ -17,9 +17,10 @@ export function SiteFooter() {
           <div>
             <h4>Product</h4>
             <ul>
-              <li><Link href="/#how">How it works</Link></li>
-              <li><Link href="/#proof">Proof</Link></li>
-              <li><Link href="/#settle">Settlement</Link></li>
+              {/* landing links skip prefetch, see SiteNav */}
+              <li><Link href="/#how" prefetch={false}>How it works</Link></li>
+              <li><Link href="/#proof" prefetch={false}>Proof</Link></li>
+              <li><Link href="/#settle" prefetch={false}>Settlement</Link></li>
               <li><Link href="/stats">Usage</Link></li>
             </ul>
           </div>

@@ -132,14 +132,14 @@ export function EscalatePanel({
 
       <div className="flabel mt-5">
         <label htmlFor={`${id}-reason`}>What does the filing actually report?</label>
-        <span className={`num text-[12px] ${tooLong ? "text-[var(--sb-err)]" : "text-ink-3"}`} aria-live="polite">
+        <span className={`num text-[12px] whitespace-nowrap ${tooLong ? "text-[var(--sb-err)]" : "text-ink-3"}`} aria-live="polite">
           {bytes}/{MAX_REASON_BYTES} bytes
         </span>
       </div>
       <textarea
         id={`${id}-reason`}
         className="field"
-        rows={3}
+        rows={4}
         value={reason}
         placeholder={PLACEHOLDER}
         onChange={(e) => setReason(e.target.value)}
