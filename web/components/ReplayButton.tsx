@@ -3,6 +3,8 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { DEMO_URL, GAS_SPONSORED } from "@/lib/config";
+import { friendlyError } from "@/lib/errors";
+import { IconExternal, Note, Spinner } from "./ui";
 
 /** Testnet: open (or join) a three-minute replay of a real, already-filed release and watch it settle. */
 export function ReplayButton() {
@@ -18,7 +20,7 @@ export function ReplayButton() {
       if (!res.ok || !j.eventId) throw new Error(j.error ?? "could not open a replay");
       router.push(`/e/${j.eventId}`);
     } catch (e) {
-      setMsg(e instanceof Error ? e.message : String(e));
+      setMsg(friendlyError(e));
       setBusy(false);
     }
   }
@@ -34,10 +36,15 @@ export function ReplayButton() {
           Trading closes after three minutes; the resolver then reads the real 8-K and settles it onchain. Test dollars
           {GAS_SPONSORED ? ", no gas" : ""}.
         </p>
-        {msg && <p className="num mt-2 text-xs text-ink-2">{msg}</p>}
+        {msg && (
+          <Note tone="err" className="mt-3">
+            Could not open a replay: {msg}
+          </Note>
+        )}
       </div>
-      <button disabled={busy} onClick={go} className="btn primary">
-        {busy ? "Opening…" : "Replay a print"}
+      <button disabled={busy} onClick={go} className={`btn primary max-sm:w-full${busy ? " is-busy" : ""}`}>
+        {busy && <Spinner />}
+        {busy ? "Opening a market…" : "Replay a print"}
       </button>
     </div>
   );
@@ -58,8 +65,9 @@ export function TestnetDemoCard() {
           onchain. Test dollars on Base Sepolia, nothing real at stake.
         </p>
       </div>
-      <a className="btn primary" href={`${DEMO_URL}/markets`} target="_blank" rel="noreferrer">
+      <a className="btn primary max-sm:w-full" href={`${DEMO_URL}/markets`} target="_blank" rel="noreferrer">
         Replay a print on testnet
+        <IconExternal />
       </a>
     </div>
   );
