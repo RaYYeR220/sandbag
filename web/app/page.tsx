@@ -41,7 +41,7 @@ export default async function Home() {
           </h1>
           <p className="sub rv d1">
             Pick a line on the ladder for $1. Trading closes before the report; an agent settles it from the SEC&nbsp;8-K. Claim
-            in USDC or in the company&apos;s own stock on&nbsp;Base.
+            in USDC, or in the company&apos;s tokenized stock where it trades on&nbsp;Base.
           </p>
           <div className="ctas rv d2">
             <Link className="btn primary" href={next ? `/e/${next.id}` : "/markets"}>
@@ -211,8 +211,8 @@ function How({ data }: { data: LandingData }) {
               <p className="n">03</p>
               <h3>Settled from the SEC 8-K</h3>
               <p className="d">
-                An agent reads the number from the company&apos;s filing, then a dispute window opens. Winners claim in USDC or in
-                the company&apos;s tokenized stock.
+                An agent reads the number from the company&apos;s filing, then a dispute window opens. Winners claim in USDC, or in
+                the company&apos;s tokenized stock where it has a pool on Base.
               </p>
             </div>
           </article>

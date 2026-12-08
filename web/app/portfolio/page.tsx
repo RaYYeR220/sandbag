@@ -5,10 +5,11 @@ import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useWalletAddress } from "@/lib/hydrated";
 import type { AccountDetail, EventRow, MarketRow, PositionRow } from "@/lib/api";
-import { INDEXER_URL } from "@/lib/config";
+import { CHAIN_ID, INDEXER_URL } from "@/lib/config";
 import { cents, prob, strikeLabel, usd } from "@/lib/format";
 import { execute } from "@/lib/tx";
 import { redeemCalls } from "@/lib/trade";
+import { quoteStockClaim, stockClaimCalls, type StockQuote } from "@/lib/swap";
 import { friendlyError } from "@/lib/errors";
 import { ConnectButton } from "@/components/ConnectButton";
 import { EmptyState, Note, PageHead, Result, Spinner, TxReceipt } from "@/components/ui";
@@ -32,6 +33,15 @@ function worth({ p, m }: Row) {
       return yes * prob(m.price) + no * (1 - prob(m.price));
   }
 }
+/** Exact payout in USDC units (6 decimals) of a resolved position: what redeem() will transfer. */
+function payoutUnits({ p, m }: Row): bigint {
+  const yes = BigInt(p.yes);
+  const no = BigInt(p.no);
+  if (m.resolution === "YES_WINS") return yes;
+  if (m.resolution === "NO_WINS") return no;
+  if (m.resolution === "INVALID") return (yes + no) / 2n;
+  return 0n;
+}
 const dollars = (n: number) => `$${n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 
 export default function PortfolioPage() {
@@ -49,6 +59,10 @@ export default function PortfolioPage() {
   const [busy, setBusy] = useState(false);
   const [done, setDone] = useState<{ hashes: string[]; sponsored: boolean; total: string; n: number } | null>(null);
   const [error, setError] = useState<string | null>(null);
+  // Claim in stock (mainnet): swap one event's payout into that company's tokenized stock in the same batch.
+  const [claimEvent, setClaimEvent] = useState<string | null>(null);
+  const [quote, setQuote] = useState<StockQuote | null>(null);
+  const [quoting, setQuoting] = useState(false);
 
   if (!address) {
     return (
@@ -74,21 +88,43 @@ export default function PortfolioPage() {
   const payout = redeemable.reduce((s, r) => s + worth(r), 0);
   const total = rows.reduce((s, r) => s + worth(r), 0);
 
+  // events whose settled lines pay out something, with the exact payout: candidates for claiming in stock
+  const claimable = CHAIN_ID === 8453
+    ? [...new Map(redeemable.filter((r) => r.e && r.m.resolution !== "UNRESOLVED").map((r) => [r.e!.id, r.e!])).values()]
+        .map((e) => ({ e, units: redeemable.filter((r) => r.e?.id === e.id).reduce((s, r) => s + payoutUnits(r), 0n) }))
+        .filter((c) => c.units >= 100_000n)
+    : [];
+  const claim = claimable.find((c) => c.e.id === claimEvent);
+
+  async function pickClaim(eventId: string | null) {
+    setClaimEvent(eventId);
+    setQuote(null);
+    const c = claimable.find((x) => x.e.id === eventId);
+    if (!c) return;
+    setQuoting(true);
+    setQuote(await quoteStockClaim(c.e.stock, c.units, address!));
+    setQuoting(false);
+  }
+
   async function redeemAll() {
     setBusy(true);
     setError(null);
     setDone(null);
     const n = redeemable.length;
     const sum = dollars(payout);
+    const inStock = claim && quote?.available ? quote : null;
     try {
-      const res = await execute(
+      const calls = redeemCalls(
         address!,
-        redeemCalls(
-          address!,
-          redeemable.map((r) => BigInt(r.m.id)),
-        ),
+        redeemable.map((r) => BigInt(r.m.id)),
       );
+      // the swap targets a third-party router, so that batch is never sponsored
+      const res = inStock
+        ? await execute(address!, [...calls, ...stockClaimCalls(inStock)], { sponsor: false })
+        : await execute(address!, calls);
       setDone({ hashes: res.hashes, sponsored: res.sponsored, total: sum, n });
+      setClaimEvent(null);
+      setQuote(null);
       refetch();
     } catch (e) {
       setError(friendlyError(e));
@@ -111,6 +147,43 @@ export default function PortfolioPage() {
             <span className="num text-[12px] text-ink-2">
               from {redeemable.length} settled line{redeemable.length === 1 ? "" : "s"}
             </span>
+            {claimable.length > 0 && (
+              <div className="flex flex-col items-start gap-1.5 sm:items-end">
+                <div className="flex flex-wrap items-center gap-1.5" role="radiogroup" aria-label="Take the payout as">
+                  <span className="label mr-1">Take it as</span>
+                  <button
+                    role="radio"
+                    aria-checked={!claimEvent}
+                    onClick={() => pickClaim(null)}
+                    className={`btn xs num ${!claimEvent ? "ink" : "line"}`}
+                  >
+                    USDC
+                  </button>
+                  {claimable.map((c) => (
+                    <button
+                      key={c.e.id}
+                      role="radio"
+                      aria-checked={claimEvent === c.e.id}
+                      onClick={() => pickClaim(c.e.id)}
+                      className={`btn xs num ${claimEvent === c.e.id ? "ink" : "line"}`}
+                    >
+                      {c.e.ticker}c
+                    </button>
+                  ))}
+                </div>
+                {claim && (
+                  <span className="num max-w-[320px] text-right text-[12px] leading-4 text-ink-2">
+                    {quoting
+                      ? "Finding a route…"
+                      : quote && !quote.available
+                        ? `${quote.reason} The payout stays in USDC.`
+                        : quote && quote.available
+                          ? `${dollars(Number(claim.units) / 1e6)} of the ${claim.e.ticker} payout becomes about ${(Number(quote.amountOut) / 1e8).toFixed(4)} ${claim.e.ticker}c (≈${dollars(quote.amountOutUsd)}) via KyberSwap, in the same transaction. You pay this transaction's gas.`
+                          : null}
+                  </span>
+                )}
+              </div>
+            )}
           </div>
         )}
       </PageHead>
