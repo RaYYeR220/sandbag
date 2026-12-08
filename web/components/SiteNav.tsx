@@ -22,7 +22,9 @@ const APP: [string, string][] = [
 
 export function SiteNav() {
   const pathname = usePathname();
-  const landing = pathname === "/";
+  // Vercel's ISR regeneration of the home page renders with the pathname "/index" while the browser hydrates at "/";
+  // treating both as the landing keeps the server HTML and the client render identical (React error #418 otherwise).
+  const landing = pathname === "/" || pathname === "/index";
   const [scrolled, setScrolled] = useState(false);
   useEffect(() => {
     const on = () => setScrolled(window.scrollY > 8);

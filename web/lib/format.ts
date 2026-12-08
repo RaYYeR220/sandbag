@@ -41,5 +41,21 @@ export function countdown(to: number, now = Math.floor(Date.now() / 1000)) {
   return `${m}m ${sec.toString().padStart(2, "0")}s`;
 }
 
+/** A length of time in seconds, coarse: "2h", "1h 30m", "3d", "45m". */
+export function duration(sec: number) {
+  const d = Math.floor(sec / 86400);
+  const h = Math.floor((sec % 86400) / 3600);
+  const m = Math.floor((sec % 3600) / 60);
+  if (d > 0) return h ? `${d}d ${h}h` : `${d}d`;
+  if (h > 0) return m ? `${h}h ${m}m` : `${h}h`;
+  return `${Math.max(1, m)}m`;
+}
+
+/** Dollars without cents when whole: $5, $2.50. */
+export const usdShort = (v: string | bigint) => {
+  const n = Number(formatUnits(BigInt(v), 6));
+  return Number.isInteger(n) ? usd(v, 0) : usd(v);
+};
+
 export const shortAddr = (a: string) => `${a.slice(0, 6)}…${a.slice(-4)}`;
 export const utc = (ts: number) => new Date(ts * 1000).toISOString().replace("T", " ").slice(0, 16) + " UTC";
