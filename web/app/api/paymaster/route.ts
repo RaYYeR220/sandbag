@@ -64,7 +64,12 @@ const hubAbi = parseAbi([
   "function resolve(uint256)",
 ]);
 const tokenAbi = parseAbi(["function approve(address,uint256)", "function faucet(address)"]);
-const courtAbi = parseAbi(["function dispute(uint256)", "function finalize(uint256)", "function withdrawBonds(address)"]);
+const courtAbi = parseAbi([
+  "function dispute(uint256)",
+  "function finalize(uint256)",
+  "function escalate(uint256,bytes32,string)",
+  "function withdrawBonds(address)",
+]);
 
 type Op = {
   sender: Address;
