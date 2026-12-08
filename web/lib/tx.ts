@@ -23,7 +23,7 @@ export interface TxResult {
  *   dataSuffix capability;
  * - everything else: one transaction per call with the builder code appended to calldata.
  */
-export async function execute(account: Address, calls: Call[]): Promise<TxResult> {
+export async function execute(account: Address, calls: Call[], opts: { sponsor?: boolean } = {}): Promise<TxResult> {
   // Browser wallets may sit on another network: ask them to switch to the app's chain first.
   if (getAccount(wagmiConfig).chainId !== chain.id) await switchChain(wagmiConfig, { chainId: chain.id });
   let caps: Record<string, { status?: string; supported?: boolean }> | undefined;
@@ -37,7 +37,8 @@ export async function execute(account: Address, calls: Call[]): Promise<TxResult
     caps = undefined;
   }
   const atomic = caps?.atomic?.status === "supported" || caps?.atomic?.status === "ready" || caps?.atomicBatch?.supported;
-  const paymaster = GAS_SPONSORED && caps?.paymasterService?.supported;
+  // Calls to third-party contracts (e.g. a swap router for claim-in-stock) are never sponsored: pass sponsor: false.
+  const paymaster = GAS_SPONSORED && opts.sponsor !== false && caps?.paymasterService?.supported;
 
   if (atomic) {
     const capabilities: Record<string, unknown> = {};
