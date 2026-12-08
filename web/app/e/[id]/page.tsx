@@ -27,5 +27,6 @@ export default async function EventPage({ params }: { params: Promise<{ id: stri
     }
   }
   const { specURI: _omit, ...event } = detail.event;
-  return <EventView initial={{ ...detail, event }} spec={spec} specOk={ok} challengeWindow={await challengeWindow()} />;
+  const cw = await challengeWindow();
+  return <EventView initial={{ ...detail, event }} spec={spec} specOk={ok} challengeWindow={cw} serverNow={Math.floor(Date.now() / 1000)} />;
 }

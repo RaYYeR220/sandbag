@@ -21,9 +21,9 @@ export function Evidence({ uri, hash }: { uri: string; hash: string }) {
   const exhibit = secLink(b.source.exhibitUrl);
   return (
     <div className="mt-5 rounded-[8px] bg-raise p-4 text-xs">
-      <div className={`num mb-2 flex items-center gap-2 ${matches ? "text-ink-2" : "font-medium text-ink"}`}>
+      <div className={`num mb-2 flex items-center gap-2 ${matches ? "text-ink-2" : "font-medium text-[var(--sb-err)]"}`}>
         {matches && <span className="dot" style={{ background: "var(--sb-blue)" }} />}
-        {matches ? "Evidence matches the hash stored onchain" : "EVIDENCE DOES NOT MATCH THE ONCHAIN HASH"}
+        {matches ? "Evidence matches the hash stored onchain" : "Evidence does not match the hash stored onchain"}
       </div>
       <div className="flex flex-wrap gap-x-4 gap-y-1 text-ink-2">
         {index ? (
