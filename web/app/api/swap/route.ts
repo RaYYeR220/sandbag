@@ -1,13 +1,16 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { isAddress, getAddress } from "viem";
+import { decodeFunctionData, getAddress, isAddress, parseAbi } from "viem";
 import { CHAIN_ID } from "@/lib/config";
 
 /**
  * Claim-in-stock quote: turn a USDC payout into the company's tokenized stock (B20) on Base through the KyberSwap
  * aggregator. Returns calldata for the user's own wallet to send; nothing is signed or held here.
  *
- * Fail closed: mainnet only, B20 tokens only, a known router, no ETH value, and only when the route keeps at least
- * 97% of the dollar value (thin pools get "unavailable" and the user claims USDC).
+ * Fail closed: mainnet only, B20 tokens only, a known router, no ETH value, calldata decoded and checked (USDC in,
+ * this stock out, this account receives, this amount, an onchain minimum within 0.6% of the quote, no fee
+ * receivers), and only when the route keeps at least 97% of the dollar value (thin pools get "unavailable" and the
+ * user claims USDC). Honest limit: the dollar check uses the aggregator's own USD pricing, not an oracle; the user
+ * sees the stock amount before signing and approves exactly the payout.
  */
 const KYBER = "https://aggregator-api.kyberswap.com/base/api/v1";
 const USDC = "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913";
@@ -16,6 +19,11 @@ const B20 = /^0xb2000000000000000000/i;
 const MAX_AMOUNT = 10_000_000_000n; // 10,000 USDC
 const MIN_VALUE_KEPT = 0.97;
 const HEADERS = { "x-client-id": "sandbag", "content-type": "application/json" };
+const routerAbi = parseAbi([
+  "struct SwapDescriptionV2 { address srcToken; address dstToken; address[] srcReceivers; uint256[] srcAmounts; address[] feeReceivers; uint256[] feeAmounts; address dstReceiver; uint256 amount; uint256 minReturnAmount; uint256 flags; bytes permit; }",
+  "struct SwapExecutionParams { address callTarget; address approveTarget; bytes targetData; SwapDescriptionV2 desc; bytes clientData; }",
+  "function swap(SwapExecutionParams execution) payable returns (uint256 returnAmount, uint256 gasUsed)",
+]);
 
 type Quote = { available: false; reason: string } | {
   available: true;
@@ -62,6 +70,26 @@ export async function GET(req: NextRequest) {
     if (!d?.data || !d?.routerAddress) return no("No route for this stock right now.");
     if (getAddress(d.routerAddress) !== getAddress(KYBER_ROUTER)) return no("Unexpected router; claim in USDC.");
     if (d.transactionValue && BigInt(d.transactionValue) !== 0n) return no("Unexpected route; claim in USDC.");
+    // Never forward calldata we have not read: it must swap exactly this USDC into this stock, for this account,
+    // with an onchain minimum within 0.6% of the quoted output and no third-party fees.
+    let desc;
+    try {
+      const call = decodeFunctionData({ abi: routerAbi, data: d.data });
+      if (call.functionName !== "swap") throw new Error();
+      desc = call.args[0].desc;
+    } catch {
+      return no("Unexpected route; claim in USDC.");
+    }
+    const quotedOut = BigInt(d.amountOut);
+    const ok =
+      getAddress(desc.srcToken) === getAddress(USDC) &&
+      getAddress(desc.dstToken) === getAddress(stock) &&
+      getAddress(desc.dstReceiver) === getAddress(account) &&
+      desc.amount === amount &&
+      desc.feeReceivers.length === 0 &&
+      quotedOut > 0n &&
+      desc.minReturnAmount * 1000n >= quotedOut * 994n; // 0.5% slippage plus rounding
+    if (!ok) return no("Unexpected route; claim in USDC.");
     const inUsd = Number(amount) / 1e6;
     const kept = Number(d.amountOutUsd) / inUsd;
     if (!(kept >= MIN_VALUE_KEPT)) return no(`The stock's pool is too thin right now (would keep ${(kept * 100).toFixed(0)}%).`);
