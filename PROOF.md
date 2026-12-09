@@ -13,14 +13,16 @@ All times UTC. Mainnet explorer: basescan.org. Testnet explorer: sepolia.basesca
 Resolver (registry guardian, the only asserter): `0x84C30a4118B779B643C72F2FF59321E48e653769`.
 Curator (owner): `0x33E7aa6638393fD73528816d17C50eDce4469a35`.
 
-## Mainnet settlements from real 8-K filings (Dec 8, 2026)
+## Mainnet settlements from real 8-K filings
 
 | Event | 8-K accepted by EDGAR | Asserted | Settled | Result |
 |---|---|---|---|---|
 | Lululemon FY2026 Q3 revenue | [0001397187-26-000149](https://www.sec.gov/Archives/edgar/data/1397187/000139718726000149/) at 21:08:38 | [21:10:39, $2.343B](https://basescan.org/tx/0xa9904357f0afd523504f1f4443ed3686db31d45524be49626d057bfe9dbd49e0) | [22:11:05](https://basescan.org/tx/0x2a1f1645428ea1f7cae5b3777677cda60542b6b79fb7be628c20a83a2c44afc5) | ≥ $2.31B YES · ≥ $2.32B YES · ≥ $2.37B NO |
 | GameStop FY2026 Q3 revenue | [0001326380-26-000074](https://www.sec.gov/Archives/edgar/data/1326380/000132638026000074/) at 21:52:57 | [21:54:20, $746.0M](https://basescan.org/tx/0x55d526ee3aeedfc2a78a373f7cfd9aa1a8999b5d1a4131ec6e28900def48f0ec) | [22:55](https://basescan.org/tx/0x12c0fd6b9b4be79b86d48ff3b17ccb930b5f3c31c884ee8fc0b65ae4b1decb40) | ≥ $634M · ≥ $667M · ≥ $700M all YES |
+| Chewy FY2026 Q3 revenue (Dec 9) | [0001628280-26-078019](https://www.sec.gov/Archives/edgar/data/1766502/000162828026078019/) at 12:05:17 | [12:06:41, $3.3751B](https://basescan.org/tx/0xa56d104234368650836fc3702e5b696a5ad8a96ee1196372d11b051777427788) | [13:06:48](https://basescan.org/tx/0x7debf009ad66582ee072e7c62ba022674abf98f96d913975d9fb5e2bfd5a6538) | ≥ $3.22B YES · ≥ $3.34B YES · ≥ $3.47B NO |
 
-Both readers (statement table and language model) agreed on both figures. Each assertion stores the evidence
+
+Both readers (statement table and language model) agreed on every figure. Each assertion stores the evidence
 bundle onchain as a data URI (accession, exhibit SHA-256, quoted row) together with its hash. Nobody disputed
 either one within the one-hour window.
 
