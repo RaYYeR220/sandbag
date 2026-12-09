@@ -12,6 +12,8 @@ number. Sandbag prices the real one.
 - **Testnet demo:** https://sandbag-testnet.vercel.app ("Replay a print" opens a market on an already-filed release,
   and the resolver settles it from the real 8-K in about 7 minutes; watching needs no wallet)
 
+**Judges:** start with [JUDGES.md](JUDGES.md) (5 minutes). Every claim is linked in [PROOF.md](PROOF.md) and tiered in [CLAIMS.md](CLAIMS.md); [MOCKS.md](MOCKS.md) lists what is simulated; [CHALLENGE_CHECKLIST.md](CHALLENGE_CHECKLIST.md) maps the brief to evidence.
+
 ## How it works
 
 1. **A spec, frozen onchain before trading.** Each report becomes an event whose full terms (source, metric
