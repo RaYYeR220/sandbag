@@ -63,14 +63,21 @@ app.get("/events", async (c) => {
   const events = await db.select().from(schema.earningsEvent).orderBy(asc(schema.earningsEvent.expectedReportTime));
   const markets = await db.select().from(schema.market).orderBy(asc(schema.market.threshold));
   const values = await db.select().from(schema.reportedValue);
+  const assertions = await db.select().from(schema.assertion).orderBy(asc(schema.assertion.id));
   return json(
     c,
-    events.map((e) => ({
-      ...e,
-      specURI: undefined, // large; served by /events/:id
-      markets: markets.filter((m) => m.eventId === e.id),
-      values: values.filter((v) => v.eventId === e.id),
-    })),
+    events.map((e) => {
+      const last = assertions.filter((a) => a.eventId === e.id).at(-1);
+      return {
+        ...e,
+        specURI: undefined, // large; served by /events/:id
+        markets: markets.filter((m) => m.eventId === e.id),
+        values: values.filter((v) => v.eventId === e.id),
+        latestAssertion: last
+          ? { id: last.id, state: last.state, assertedAt: last.assertedAt, disputedAt: last.disputedAt ?? null }
+          : null,
+      };
+    }),
   );
 });
 

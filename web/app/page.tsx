@@ -10,6 +10,9 @@ import "./landing.css";
 // Indexer reads are cached for 30s; the page re-renders at most that often.
 export const revalidate = 30;
 
+/** Stocks with a deep enough Base pool for claim-in-stock (see app/api/swap/route.ts). */
+const CLAIMABLE_IN_STOCK = new Set(["AVGOc", "ORCLc"]);
+
 // closing band one-liner; "no gas" only when the paymaster is on
 const CLOSE_FACTS = [IS_TESTNET ? NET_LABEL : "Live on Base", !IS_TESTNET && "real USDC", "passkey wallet", GAS_SPONSORED && "no gas"]
   .filter(Boolean)
@@ -203,7 +206,7 @@ function How({ data }: { data: LandingData }) {
                 </div>
                 <div className="toggle">
                   <span>USDC</span>
-                  <span className="on">{f ? f.symbol : "ORCLc"}</span>
+                  <span className="on">{f && CLAIMABLE_IN_STOCK.has(f.symbol) ? f.symbol : "ORCLc"}</span>
                 </div>
               </div>
             </div>

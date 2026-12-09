@@ -91,7 +91,12 @@ export interface PositionRow {
   redeemed: string;
 }
 
-export type EventListItem = EventRow & { markets: MarketRow[]; values: ValueRow[] };
+export type EventListItem = EventRow & {
+  markets: MarketRow[];
+  values: ValueRow[];
+  /** latest court assertion for the event (absent on older indexers) */
+  latestAssertion?: { id: string; state: AssertionRow["state"]; assertedAt: number; disputedAt: number | null } | null;
+};
 export interface EventDetail {
   event: EventRow;
   markets: MarketRow[];
@@ -127,14 +132,17 @@ export interface Stats {
 }
 
 async function get<T>(path: string, revalidate = 5): Promise<T> {
-  const res = await fetch(`${INDEXER_URL}${path}`, { next: { revalidate } } as RequestInit);
+  // revalidate 0 = always fresh: a stale-while-revalidate hit can otherwise serve minutes-old state to the first
+  // visitor of a rarely viewed page (e.g. "ready to settle" on an event that settled long ago)
+  const init = revalidate === 0 ? { cache: "no-store" as const } : ({ next: { revalidate } } as RequestInit);
+  const res = await fetch(`${INDEXER_URL}${path}`, init);
   if (!res.ok) throw new Error(`indexer ${path}: ${res.status}`);
   return (await res.json()) as T;
 }
 
 export const api = {
-  events: () => get<EventListItem[]>("/events"),
-  event: (id: string | bigint) => get<EventDetail>(`/events/${id}`),
+  events: () => get<EventListItem[]>("/events", 0),
+  event: (id: string | bigint) => get<EventDetail>(`/events/${id}`, 0),
   account: (address: string) => get<AccountDetail>(`/accounts/${address}`, 2),
   stats: () => get<Stats>("/stats", 15),
 };

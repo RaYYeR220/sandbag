@@ -20,7 +20,10 @@ export default async function MarketsPage() {
   }
   const now = Math.floor(Date.now() / 1000);
   const upcoming = events.filter((e) => e.status === "SCHEDULED" && e.closeTime > now);
-  const awaiting = events.filter((e) => e.status === "SCHEDULED" && e.closeTime <= now);
+  const closed = events.filter((e) => e.status === "SCHEDULED" && e.closeTime <= now);
+  const live = (e: EventListItem) => ["PENDING", "DISPUTED", "ESCALATED"].includes(e.latestAssertion?.state ?? "");
+  const posted = closed.filter(live);
+  const awaiting = closed.filter((e) => !live(e));
   const settled = events.filter((e) => e.status !== "SCHEDULED");
 
   return (
@@ -32,6 +35,7 @@ export default async function MarketsPage() {
       />
       {IS_TESTNET ? <ReplayButton /> : <TestnetDemoCard />}
       <Group title="Open for trading" events={upcoming} now={now} kind="open" />
+      <Group title="Figures posted · challenge window" events={posted} now={now} kind="posted" />
       <Group title="Waiting for the filing" events={awaiting} now={now} kind="waiting" />
       <Group title="Settled" events={settled} now={now} kind="settled" />
       {events.length === 0 && (
@@ -47,7 +51,7 @@ export default async function MarketsPage() {
   );
 }
 
-function Group({ title, events, now, kind }: { title: string; events: EventListItem[]; now: number; kind: "open" | "waiting" | "settled" }) {
+function Group({ title, events, now, kind }: { title: string; events: EventListItem[]; now: number; kind: "open" | "posted" | "waiting" | "settled" }) {
   if (events.length === 0) return null;
   return (
     <section className="mt-12">
@@ -78,8 +82,20 @@ function Group({ title, events, now, kind }: { title: string; events: EventListI
                     <span className="live-dot" aria-hidden="true" />
                     closes in <TimeLeft to={e.closeTime} serverNow={now} ended="a moment" />
                   </span>
+                ) : kind === "posted" ? (
+                  <span>
+                    {e.latestAssertion?.state === "ESCALATED"
+                      ? "escalated to UMA"
+                      : e.latestAssertion?.state === "DISPUTED"
+                        ? "figures disputed"
+                        : `figures posted ${e.latestAssertion ? utc(e.latestAssertion.assertedAt) : ""}`}
+                  </span>
                 ) : kind === "waiting" ? (
-                  <span>report expected ~{utc(e.expectedReportTime)}</span>
+                  <span>
+                    {e.latestAssertion?.state === "REJECTED"
+                      ? "figures rejected by UMA · awaiting a corrected figure"
+                      : `report expected ~${utc(e.expectedReportTime)}`}
+                  </span>
                 ) : (
                   <span>{e.status === "INVALID" ? "voided" : "settled"}{e.settledAt ? ` ${utc(e.settledAt)}` : ""}</span>
                 )}

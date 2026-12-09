@@ -106,7 +106,7 @@ export function EventView({
             </h2>
             {dist.median !== null && revenue[0] && (
               <span className="text-sm text-ink-2">
-                Crowd&apos;s implied revenue{" "}
+                {markets.some((m) => m.trades > 0) ? "Crowd's implied revenue" : "Opening ladder implies"}{" "}
                 <span className="num font-medium text-blue">{figure(revenue[0].metric, BigInt(Math.round(dist.median * 1e6)))}</span>
               </span>
             )}
