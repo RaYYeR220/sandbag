@@ -1,0 +1,68 @@
+{
+  "version": 1,
+  "event": {
+    "ticker": "MU",
+    "company": "MICRON TECHNOLOGY INC",
+    "cik": "0000723125",
+    "fiscalPeriod": "FY2027Q1",
+    "periodEnd": "2026-12-03",
+    "stock": {
+      "chainId": 8453,
+      "address": "0xb200000000000000000000Fd2f87532B90095211",
+      "symbol": "MUc"
+    }
+  },
+  "schedule": {
+    "closeTime": "2026-12-17T20:00:00.000Z",
+    "expectedReportTime": "2026-12-17T21:05:00.000Z",
+    "deadline": "2026-12-20T21:05:00.000Z",
+    "maxDeadline": "2026-12-31T21:05:00.000Z"
+  },
+  "source": {
+    "primary": "SEC EDGAR, Form 8-K Item 2.02 (Results of Operations and Financial Condition), Exhibit 99.1 earnings release filed by CIK 723125",
+    "rule": "The first Item 2.02 8-K accepted by EDGAR after this event was created that reports the fiscal quarter FY2027Q1; figures are taken from its condensed consolidated statement of operations for the three months ended in that quarter.",
+    "fallback": "If the release omits a statement of operations, the Form 10-Q (or 10-K) for FY2027Q1."
+  },
+  "metrics": [
+    {
+      "id": "REVENUE",
+      "definition": "Total revenue (or total net revenue / net sales, as labelled by the company) for the three months of fiscal FY2027Q1, GAAP, in US dollars, as presented in the statement of operations.",
+      "unit": "USD"
+    }
+  ],
+  "markets": [
+    {
+      "metric": "REVENUE",
+      "comparator": ">=",
+      "threshold": "61500000000",
+      "label": "Revenue ≥ $61.5B",
+      "basis": "midpoint of the company's own guidance range; source: MU earnings release, 8-K 0000723125-26-000018 (2026-09-30): \"Revenue $61.5 billion ± $1.5 billion\"",
+      "openingProbability": 0.88
+    },
+    {
+      "metric": "REVENUE",
+      "comparator": ">=",
+      "threshold": "63000000000",
+      "label": "Revenue ≥ $63B",
+      "basis": "top of the company's own guidance range; source: MU earnings release, 8-K 0000723125-26-000018 (2026-09-30): \"Revenue $61.5 billion ± $1.5 billion\"",
+      "openingProbability": 0.75
+    },
+    {
+      "metric": "REVENUE",
+      "comparator": ">=",
+      "threshold": "64300000000",
+      "label": "Revenue ≥ $64.3B",
+      "basis": "2% above the top of the company's own range; source: MU earnings release, 8-K 0000723125-26-000018 (2026-09-30): \"Revenue $61.5 billion ± $1.5 billion\"",
+      "openingProbability": 0.4
+    }
+  ],
+  "rules": {
+    "missingMetric": "A market whose figure does not appear in the qualifying release resolves INVALID: every YES and NO position redeems at $0.50.",
+    "delay": "If no qualifying release is filed by the deadline, the curator may push the deadline back, with a public reason, but never past maxDeadline. If none is filed by then, anyone can void the event and every position redeems at $0.50.",
+    "dispute": "The Sandbag resolver asserts every listed figure to the court with an evidence bundle and a bond. Anyone can dispute within the challenge window by matching the bond, and anyone can then escalate to UMA's Optimistic Oracle V3 claiming the figures are not what the release reports; if UMA agrees, the assertion is rejected and nothing settles until a correct one is posted. An event not settled by its deadline is voided and every position redeems at 0.50.",
+    "invalid": "Trading closes before the scheduled release. If the company files early, trading is closed at once."
+  },
+  "notes": [
+    "Strikes and opening prices drafted from MU earnings release, 8-K 0000723125-26-000018 (2026-09-30), guidance for FQ1-27 (fiscal quarter ending about 2026-12-03)."
+  ]
+}
