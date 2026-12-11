@@ -4,6 +4,8 @@ Sandbag runs earnings markets for tokenized stocks on Base. Each report gets a l
 bet $1 on a line. Trading closes before the report. An agent then reads the SEC 8-K and settles every line, and
 anyone can take its answer to UMA.
 
+Demo video (2:29): https://youtu.be/-ozJRH9Cj1I
+
 Track: **Programmable Stock Markets**, idea "Earnings prediction markets".
 
 ## 1. Watch a market settle from a real filing (2 min, no wallet)
