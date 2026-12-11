@@ -8,8 +8,9 @@ the top of their own revenue guidance** and 9 beat its midpoint ([data](web/lib/
 number. Sandbag prices the real one.
 
 - **Demo video (2:29):** https://youtu.be/-ozJRH9Cj1I
-- **Live on Base mainnet:** https://sandbag-markets.vercel.app (USDC markets on GME, LULU, CHWY, AVGO, ADBE and PL
-  for their December reports)
+- **Live on Base mainnet:** https://sandbag-markets.vercel.app. Six reports have settled from their 8-Ks with nobody
+  touching them (Lululemon, GameStop, Chewy, Adobe, Broadcom, Planet Labs; every transaction is in [PROOF.md](PROOF.md)).
+  Open now: Oracle (Dec 14) and Micron (Dec 17).
 - **Testnet demo:** https://sandbag-testnet.vercel.app ("Replay a print" opens a market on an already-filed release,
   and the resolver settles it from the real 8-K in about 7 minutes; watching needs no wallet)
 
