@@ -5,7 +5,7 @@ Its "Show us" asks for "a delayed report or a disputed data point".
 
 | What is asked or scored | Where to see it |
 |---|---|
-| Earnings prediction markets on tokenized stocks | Live on Base mainnet: https://sandbag-markets.vercel.app. Each market is tied to a Coinbase tokenized stock (GMEc, LULUc, CHWYc, AVGOc, ADBEc, PLc, ORCLc). |
+| Earnings prediction markets on tokenized stocks | Live on Base mainnet: https://sandbag-markets.vercel.app. Each market is tied to a Coinbase tokenized stock (GMEc, LULUc, CHWYc, AVGOc, ADBEc, PLc, ORCLc, MUc). |
 | Uses Base's tokenized stocks | Every event names its B20 token in the onchain spec. Winners can take the payout in the stock itself where it trades on Base (AVGOc, ORCLc): `web/app/api/swap/route.ts`. |
 | **A disputed data point** | A live run on Base Sepolia. Assert, dispute, escalate to UMA OOv3, UMA settles, court rejects: [PROOF.md](PROOF.md#a-disputed-data-point-escalated-to-umas-live-oracle-base-sepolia-dec-9). Fork tests run the same path against UMA on Base mainnet. Judges can dispute and escalate from any event page on testnet with no bond. |
 | **A delayed report** | Each spec fixes the rule onchain before trading. The market waits for the first qualifying 8-K. The curator may extend the deadline (with a public reason) up to a maximum fixed in advance. Past that, the event is voided at 0.50 per position. GameStop filed 48 minutes after the expected time on Dec 8, and the market simply waited and settled 83 seconds after the filing ([PROOF.md](PROOF.md)). |
