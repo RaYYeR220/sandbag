@@ -7,7 +7,7 @@ Companies sandbag: they guide low, then beat. Of 10 companies (one recent report
 the top of their own revenue guidance** and 9 beat its midpoint ([data](web/lib/data/)). The guidance is not the
 number. Sandbag prices the real one.
 
-- **Demo video (2:29):** https://youtu.be/-ozJRH9Cj1I
+- **Demo video (2:29):** https://youtu.be/-ozJRH9Cj1I · submission post: https://x.com/BazydloMis57623/status/2131683986925551687
 - **Live on Base mainnet:** https://sandbag-markets.vercel.app. Six reports have settled from their 8-Ks with nobody
   touching them (Lululemon, GameStop, Chewy, Adobe, Broadcom, Planet Labs; every transaction is in [PROOF.md](PROOF.md)).
   Open now: Oracle (Dec 14) and Micron (Dec 17).
